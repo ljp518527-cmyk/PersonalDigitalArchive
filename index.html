@@ -1,59 +1,43 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8fafc">
-  <meta name="description" content="李佳蓬个人数字作品档案（Personal Digital Archive）——聚焦数字艺术、TouchDesigner 实时点云交互展陈、三维城市影像与 AI 认知工程系统。">
-  <title>李佳蓬 · 个人数字作品档案 — Personal Digital Archive</title>
+  <meta name="theme-color" content="#08080a">
+  <meta name="description" content="李佳蓬个人数字作品档案馆（Immersive Digital Archive）——以空间三维点云、滚动叙事影像与跨进程 AI 系统构建的数字艺术与工程档案。">
+  <title>李佳蓬 · 个人数字作品档案馆 — Immersive Digital Archive</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">跳至主要内容</a>
 
-  <!-- 页面顶部滚动进度流光条 -->
+  <!-- 顶部极简展览级进度细线 -->
   <div class="top-scroll-bar" id="page-scroll-progress" aria-hidden="true"></div>
 
-  <!-- Google Antigravity / Apple 风格柔和极光氛围层 + 实时交互粒子画布 -->
-  <div class="ambient-aurora" aria-hidden="true">
-    <span class="aurora-blob blob-1"></span>
-    <span class="aurora-blob blob-2"></span>
-    <span class="aurora-blob blob-3"></span>
-  </div>
-  <canvas class="ambient-particles-canvas" id="ambient-particles" aria-hidden="true"></canvas>
-
-  <!-- 悬浮胶囊毛玻璃导航栏 (Apple / Google Floating Pill Dock) -->
+  <!-- 极简数字艺术馆顶栏（克制留白、无廉价发光按钮） -->
   <header class="site-header" id="top">
-    <div class="header-capsule">
-      <a class="brand" href="#home" aria-label="返回首页">
-        <span class="brand-emblem" aria-hidden="true">
-          <span class="brand-dot"></span>
-        </span>
-        <span class="brand-text">
-          <strong>李佳蓬</strong>
-          <small>Digital Archive</small>
-        </span>
+    <div class="header-rail">
+      <a class="brand" href="#home" aria-label="返回序厅">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-title">李佳蓬</span>
+        <span class="brand-sub">DIGITAL ARCHIVE</span>
       </a>
 
-      <nav class="primary-nav" id="primary-nav" aria-label="主导航">
-        <a href="#home" data-nav="home" class="active">首页</a>
-        <a href="#projects" data-nav="projects">精选作品</a>
-        <a href="#experiments" data-nav="experiments">技术实验</a>
-        <a href="#about" data-nav="about">关于我</a>
-        <a href="#contact" data-nav="contact">联系</a>
+      <nav class="primary-nav" id="primary-nav" aria-label="展厅章节导航">
+        <a href="#home" data-nav="home" class="active">序 · 空间</a>
+        <a href="#chapter-yunqi" data-nav="yunqi">壹 · 云起千拱</a>
+        <a href="#chapter-fatian" data-nav="fatian">貳 · 四方祥瑞</a>
+        <a href="#chapter-chengdu" data-nav="chengdu">叁 · 成都来电</a>
+        <a href="#chapter-lumina" data-nav="lumina">肆 · Lumina</a>
+        <a href="#experiments" data-nav="experiments">伍 · 实验与关于</a>
       </nav>
 
       <div class="header-actions">
-        <button type="button" class="cmd-trigger" id="cmd-trigger" aria-label="打开快速档案索引 (快捷键 Command+K 或 /)">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <span class="cmd-label">快速检索</span>
+        <button type="button" class="cmd-trigger" id="cmd-trigger" aria-label="打开档案快速索引 (Command+K 或 /)">
+          <span>索引</span>
           <kbd>⌘K</kbd>
         </button>
-        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="切换深色或浅色主题" title="切换清透白昼 / 深空暗夜主题">
-          <span class="theme-dot" aria-hidden="true"></span>
-          <span class="theme-text" id="theme-label">清透浅色</span>
-        </button>
-        <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="展开导航菜单" aria-expanded="false" aria-controls="primary-nav">
+        <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="展开章节导航" aria-expanded="false" aria-controls="primary-nav">
           <span></span><span></span>
         </button>
       </div>
@@ -61,163 +45,417 @@
   </header>
 
   <main id="main-content">
-    <!-- 1. HOME: 首屏现代大厂质感排版 + 实时动态视频 Bento 展台 -->
-    <section class="hero-section" id="home" data-section="home">
-      <div class="container">
-        <div class="hero-editorial">
-          <div class="hero-headline-wrap reveal-item">
-            <div class="hero-badge-pill">
-              <span class="pulse-dot" aria-hidden="true"></span>
-              <span>Creative Technology · Interactive Media · AI Systems</span>
-            </div>
-            <h1 class="hero-headline">
-              让东方文化意象与<br>
-              <span class="gradient-headline">实时计算媒介</span>自然共鸣
+    <!-- ======================================================================
+         ACT 00 → 01A: 三维建筑结构与点云空间序厅 (Three.js + GLSL + GSAP Timeline)
+         首屏与《云起千拱》空间连续衔接：推进穿拱 → 斗拱梁架分离 → 点云解构为定向粒子流
+         ====================================================================== -->
+    <section class="hero-spatial-track" id="home" data-section="home">
+      <div class="hero-sticky-stage" id="hero-sticky-stage">
+        <canvas class="hero-webgl-canvas" id="hero-webgl-canvas" aria-label="基于《云起千拱》真实古建点云与金属斗拱结构的三维交互空间场景"></canvas>
+        <div class="hero-vignette" aria-hidden="true"></div>
+
+        <!-- 首屏非对称编辑式主排版层（随独立时间轴退场） -->
+        <div class="hero-overlay-grid" id="hero-intro-layer">
+          <div class="hero-col-main">
+            <p class="eyebrow-line">LI JIAPENG — CREATIVE TECHNOLOGY &amp; DIGITAL ART</p>
+            <h1 class="monument-title">
+              以计算媒介，<br>
+              重构东方营造与<br>
+              空间叙事。
             </h1>
-            <p class="hero-lead">
-              我是李佳蓬，数字媒体技术方向创作者与开发者。专注于将十万级三维点云、动态城市影像与跨进程 AI 工具链转化为流畅、直观、可交互的数字体验。
+          </div>
+
+          <div class="hero-col-aside">
+            <p class="editorial-lead">
+              这不是一份静态简历，而是一座可步入的数字作品档案馆。从十万级古建筑三维点云、4K 商业现场全息视觉、分布式城市动态影像，到跨进程 AI 认知工具——在滚动推进中检视结构如何生成体验。
             </p>
-            <div class="hero-cta-row">
-              <a href="#projects" class="btn-primary magnetic-btn">
-                <span>探索精选作品</span>
-                <span aria-hidden="true">↓</span>
-              </a>
-              <button type="button" class="btn-ghost magnetic-btn" data-open-project="yunqi">
-                <span>体验《云起千拱》交互档案</span>
-                <span aria-hidden="true">↗</span>
-              </button>
+            <div class="hero-action-strip">
+              <a href="#chapter-yunqi" class="editorial-btn primary">步入展厅 ↓</a>
+              <button type="button" class="editorial-btn" data-open-project="yunqi">直接调阅《云起千拱》卷宗 ↗</button>
             </div>
           </div>
 
-          <!-- 右侧精炼个人亮点浮卡 (Google/Apple Bento Quick Facts) -->
-          <div class="hero-stats-bento reveal-item" style="--stagger: 100ms;">
-            <div class="mini-stat-card spotlight-card">
-              <small>实时点云渲染</small>
-              <strong>100,000+</strong>
-              <span>TouchDesigner 三维粒子与 &lt;16ms 手势状态机</span>
-            </div>
-            <div class="mini-stat-card spotlight-card">
-              <small>多端协同管线</small>
-              <strong>3.0× 提速</strong>
-              <span>4K 全息商业展演零丢包与分布式分层渲染</span>
-            </div>
+          <div class="hero-bottom-bar">
+            <span>SCROLL TO DECONSTRUCT ARCHITECTURE</span>
+            <span>04 EXHIBITION ROOMS · 07 TECHNICAL ARCHIVES</span>
           </div>
         </div>
 
-        <!-- 首屏 Apple Keynote 级圆角 Bento 动态视频联屏展台 -->
-        <div class="hero-showcase reveal-item" id="hero-showcase" style="--stagger: 180ms;">
-          <div class="hero-stage-shell">
-            <div class="hero-stage-frame" id="hero-parallax-stage">
-              <div class="hero-stage-media" id="hero-stage-media">
-                <!-- 由 main.js 注入无裁切 16:9 静音高清预览视频流与丝滑淡入淡出转场 -->
-              </div>
-            </div>
-            <div class="hero-stage-caption" id="hero-stage-caption">
-              <!-- 由 main.js 注入作品标题、简介与一键打开档案胶囊按钮（不遮挡视频画面字幕） -->
-            </div>
-          </div>
-
-          <div class="hero-triptych-rail" id="hero-triptych-rail" role="tablist" aria-label="首页三大核心代表作品切换">
-            <!-- 由 main.js 注入《云起千拱》《四方祥瑞——法天象地》《成都来电》带自动播放进度条的圆角导览卡 -->
-          </div>
-        </div>
-
-        <!-- 首页三轴创作方向圆角 Bento 卡片 -->
-        <div class="hero-pillars" id="hero-pillars">
-          <!-- 由 main.js 注入三条创作轴线 -->
+        <!-- 三维点云解构过渡至《云起千拱》时的跨章节空间题记层 -->
+        <div class="hero-transition-callout" id="hero-deconstruct-callout" aria-hidden="true">
+          <span class="roman-numeral">Chapter I</span>
+          <h2>云起千拱</h2>
+          <p>当刚性的木构斗拱解构为十万颗流动粒子，“以动载静”的空间展陈由此展开。</p>
         </div>
       </div>
     </section>
 
-    <!-- 2. PROJECTS: 精选作品胶囊筛选与悬停视频预览 Bento 卡片 -->
-    <section class="section projects-section" id="projects" data-section="projects">
-      <div class="container">
-        <div class="section-header reveal-item">
-          <div>
-            <span class="section-pill-tag">01 · Selected Works</span>
-            <h2 class="section-title">精选作品档案</h2>
+    <!-- ======================================================================
+         CHAPTER I · 《云起千拱》 (YUNQI QIANGONG)
+         4.3 Canvas 预渲染 48 帧图像序列滚动营造 + 4.2 全屏视频 Sticky Zoom-out 归位
+         ====================================================================== -->
+    <section class="exhibit-chapter chapter-yunqi" id="chapter-yunqi" data-section="yunqi">
+      <!-- 1B: Sticky Canvas 48帧古建点云层层聚合序列 -->
+      <div class="sequence-scroll-track" id="yunqi-sequence-track">
+        <div class="sequence-sticky-viewport">
+          <canvas class="sequence-canvas" id="yunqi-seq-canvas" aria-label="《云起千拱》滕王阁三维点云层层聚合滚动序列动画"></canvas>
+          <div class="sequence-gradient-mask" aria-hidden="true"></div>
+
+          <div class="sequence-hud-top">
+            <span class="hud-label">ROOM 01 // YUNQI QIANGONG · 空间营造序列</span>
+            <span class="hud-counter" id="yunqi-seq-status">BUFFERING SEQUENCE...</span>
           </div>
-          <p class="section-desc">
-            将鼠标悬停于作品卡片可实时预览动态画面与光影反馈；点击卡片进入完整七段式数字档案与专属交互实验台，点击任意技术标签可跨项目检索技术实践。
+
+          <!-- 随滚动序列交错浮现的三段非对称建筑与算法批注 -->
+          <div class="sequence-annotations">
+            <article class="seq-note" id="yunqi-note-1">
+              <small>01 / POINT CLOUD AGGREGATION</small>
+              <h3>十万级三维点云，自台基向重檐生长</h3>
+              <p>基于 TouchDesigner 2024 编写空间高度与噪声耦合的自定义 Threshold 算子，让古建构件由离散星云逐层聚合成型，还原自下而上的营造秩序。</p>
+            </article>
+
+            <article class="seq-note align-right" id="yunqi-note-2">
+              <small>02 / DOUGONG MECHANICS</small>
+              <h3>九踩出跳，不用一钉的柔性杠杆体系</h3>
+              <p>拆解紫禁城太和殿与滕王阁密集斗拱层叠结构，将屋顶千钧荷载经榫卯咬合传递至立柱的力学路径转化为直观的动态视觉矢量。</p>
+            </article>
+
+            <article class="seq-note" id="yunqi-note-3">
+              <small>03 / &lt; 16MS GESTURE FSM</small>
+              <h3>双手托举营造，掌势起伏控水</h3>
+              <p>集成 MediaPipe 手部关键点追踪与 24 个 Switch 节点组成的 6 态有限状态机，串联殿宇斗拱与安济古桥敞肩拱疏洪流体模拟。</p>
+            </article>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1C: Sticky Zoom-out 真实作品演示视频（初始 100vw×100vh 全屏，随滚动平滑缩小裁切归入非对称作品卷宗） -->
+      <div class="zoomout-scroll-track" id="yunqi-zoomout-track">
+        <div class="zoomout-sticky-stage">
+          <div class="zoomout-media-frame" id="yunqi-zoom-frame">
+            <video
+              id="yunqi-stage-video"
+              src="assets/yunqi.mp4"
+              poster="assets/images/yunqi/hero_clean.jpg"
+              controls
+              playsinline
+              preload="metadata"
+            ></video>
+            <div class="zoomout-frame-tag">FULL EXHIBITION RECORDING · 1080P 60FPS · H.265 PSNR &gt; 50DB</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Zoom-out 落位后的《云起千拱》非对称编辑式卷宗与四幕场景切入点 -->
+      <div class="container yunqi-dossier-grid">
+        <div class="dossier-lead-col">
+          <span class="chapter-kicker">ROOM 01 · INTERACTIVE EXHIBITION · 2026 计算机设计大赛省级三等奖</span>
+          <h2 class="chapter-heading">云起千拱 — 中国古建筑数字交互展陈系统</h2>
+          <p class="dossier-body">
+            担任 3 人团队项目负责人与核心实时图形开发者。系统围绕“一拱承千年：上承殿宇斗拱，下启江河桥拱”的建筑文脉，构建了太和殿斗拱解构、滕王阁点云营造、安济桥掌势疏洪与千拱万象三维巡礼四大交互章节，并通过 H.265 高信噪比方案将 4K 展陈体积压缩 62%。
           </p>
-        </div>
-
-        <div class="filter-bar-wrap reveal-item">
-          <div class="segmented-filters" id="project-filters" role="tablist" aria-label="作品分类筛选">
-            <!-- 由 main.js 渲染圆角胶囊分段筛选器 -->
+          <div class="tag-row" data-project-tags="yunqi"></div>
+          <div class="dossier-actions">
+            <button type="button" class="editorial-btn primary" data-open-project="yunqi">
+              调阅完整七段式档案与实时点云/FSM 实验台 ↗
+            </button>
           </div>
-          <span class="filter-tip">悬停预览动态影像 · 点击标签检视技术图谱</span>
         </div>
 
-        <div class="projects-grid" id="projects-grid">
-          <!-- 由 main.js 渲染圆角毛玻璃 + 鼠标追光 + 悬停动态视频预览的作品卡片 -->
+        <div class="dossier-metrics-col">
+          <div class="arch-stat-grid">
+            <div><small>三维点云规模</small><strong>100,000+</strong><span>PLY 建筑构件粒子</span></div>
+            <div><small>端到端交互延迟</small><strong>&lt; 16 ms</strong><span>24-Switch 6 态状态机</span></div>
+            <div><small>无损体积压缩</small><strong>- 62 %</strong><span>H.265 编码 PSNR &gt; 50dB</span></div>
+            <div><small>核心交互章节</small><strong>04 幕</strong><span>太和殿 · 滕王阁 · 安济桥 · 巡礼</span></div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 3. EXPERIMENTS: 圆角抽屉式技术实验档案库 -->
-    <section class="section experiments-section" id="experiments" data-section="experiments">
-      <div class="container">
-        <div class="section-header reveal-item">
-          <div>
-            <span class="section-pill-tag">02 · Technical Experiments</span>
-            <h2 class="section-title">算法与系统工程实验</h2>
-          </div>
-          <p class="section-desc">
-            收纳 7 项底层算法与全栈工程实验——涵盖 C++ 概率博弈树、44.1 万词中文 Word2Vec 语义空间、多策略图像分割融合与本地大模型流式问答。点击任一卡片平滑展开交互沙盒与实机截图。
+    <!-- ======================================================================
+         CHAPTER II · 《四方祥瑞——法天象地》 (AUSPICIOUS GUARDIANS)
+         严格遵守 6.2 规范：仅采用现有真实大幅展演图片、画幅裁切开合与非对称图集叙事（绝不使用或伪造视频）
+         ====================================================================== -->
+    <section class="exhibit-chapter chapter-fatian" id="chapter-fatian" data-section="fatian">
+      <div class="container fatian-editorial-intro">
+        <div class="fatian-title-col">
+          <span class="roman-numeral">Chapter II</span>
+          <h2 class="monument-sub">四方祥瑞<br>——法天象地</h2>
+        </div>
+        <div class="fatian-thesis-col">
+          <span class="chapter-kicker">ROOM 02 · LIVE HOLOGRAPHIC STAGE · 校企大型年会 4K 商业落地</span>
+          <p class="editorial-lead">
+            不同于仅停留在屏幕内的软件实验，本作直接面向大型商业年会现场交付：四方瑞兽以六十余万源生三维点云悬浮于古都长安连绵瓦檐与焰火夜空之上，配合热插拔双备份通信链路实现数小时连续展演零丢包、零误差。
           </p>
-        </div>
-
-        <div class="experiments-ledger" id="experiments-ledger">
-          <!-- 由 ExperimentsLab.js 渲染圆角折叠卡片与实时算法沙盒 -->
+          <div class="tag-row" data-project-tags="fatian"></div>
         </div>
       </div>
-    </section>
 
-    <!-- 4. ABOUT: 个人背景、竞赛荣誉与真实分级技术矩阵 -->
-    <section class="section about-section" id="about" data-section="about">
-      <div class="container">
-        <div class="section-header reveal-item">
-          <div>
-            <span class="section-pill-tag">03 · About Creator</span>
-            <h2 class="section-title">在创意视觉与硬核工程之间</h2>
+      <!-- Sticky 大幅画幅裁切开合场景 (Clip-path Shutter Reveal + 前后景视差) -->
+      <div class="fatian-curtain-track" id="fatian-curtain-track">
+        <div class="fatian-sticky-viewport">
+          <figure class="fatian-panorama-mask" id="fatian-panorama-mask">
+            <img id="fatian-panorama-img" src="assets/images/fatian/panorama_four.jpg" alt="四方神兽位于古都长安上空全景展演实景画面">
+            <figcaption class="fatian-plate-caption">
+              <span>PLATE I · 四象齐聚古都长安夜空（4K 现场实时渲染输出画面）</span>
+              <span>TOUCHDESIGNER + CLOUDCOMPARE PLY</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <!-- 独立非对称图集构图：四方神兽实景大幅切换画廊 + 工程联调双联画幅（纯真实图片） -->
+      <div class="container fatian-asymmetric-gallery">
+        <div class="fatian-switcher-stage">
+          <div class="fatian-active-frame">
+            <button type="button" class="fatian-lightbox-trigger" id="fatian-main-photo-btn" data-lightbox-src="assets/images/fatian/beast_qinglong.jpg" data-lightbox-cap="东方祥瑞 · 青龙腾渊（42,600 源生三维点云顶点）">
+              <img id="fatian-gallery-img" src="assets/images/fatian/beast_qinglong.jpg" alt="东方祥瑞青龙粒子视觉">
+              <span class="zoom-corner-hint">检视原图 ↗</span>
+            </button>
           </div>
-          <p class="section-desc">
-            真实记录教育背景、核心高分课程、学科竞赛经历与按项目实战归类的技术体系。
-          </p>
+
+          <div class="fatian-guardian-nav" id="fatian-guardian-nav" role="tablist" aria-label="四方神兽实景图像切换">
+            <!-- 由 main.js 根据真实神兽图像列表渲染（不含任何视频入口） -->
+          </div>
         </div>
 
-        <div class="about-layout" id="about-content">
-          <!-- 由 main.js 渲染 -->
+        <div class="fatian-diptych-row">
+          <figure class="diptych-left" id="fatian-parallax-left">
+            <button type="button" class="plain-img-btn" data-lightbox-src="assets/images/fatian/beast_qilin_palace.jpg" data-lightbox-cap="南天门仰视机位：22.3 万顶点麒麟点云与天宫古殿空间对望">
+              <img src="assets/images/fatian/beast_qilin_palace.jpg" alt="以南天门视角仰视神兽与天宫">
+            </button>
+            <figcaption>
+              <strong>南天门仰视全息构图</strong>
+              <span>223,930 顶点高密麒麟与古殿点云纵深排布，底部阵列花灯粒子构建空间透视基准。</span>
+            </figcaption>
+          </figure>
+
+          <figure class="diptych-right" id="fatian-parallax-right">
+            <button type="button" class="plain-img-btn" data-lightbox-src="assets/images/fatian/resume_td_editor.jpg" data-lightbox-cap="TouchDesigner 节点管线与 MediaPipe 摄像头实时手势召唤切换现场">
+              <img src="assets/images/fatian/resume_td_editor.jpg" alt="基于手势进行切换的 TouchDesigner 实时节点工程界面">
+            </button>
+            <figcaption>
+              <strong>手势热切换与容灾通信链路</strong>
+              <span>现场集成 MediaPipe 手部追踪驱动多路 Select/Logic 节点，并部署热插拔备用通信链路攻克现场电磁干扰抖动。</span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="fatian-footer-cta">
+          <button type="button" class="editorial-btn primary" data-open-project="fatian">
+            进入《四方祥瑞》档案与源生 .PLY 三维神兽点云雕塑检视器 ↗
+          </button>
         </div>
       </div>
     </section>
 
-    <!-- 5. CONTACT: Apple/Google 质感圆角联络卡 -->
-    <section class="section contact-section" id="contact" data-section="contact">
+    <!-- ======================================================================
+         CHAPTER III · 《成都来电》 (CHENGDU CALLING)
+         6.3 电影式宽屏构图 + 36帧滚动彩带序列 + 横向胶片分镜视差轨 + 真实成片影院
+         ====================================================================== -->
+    <section class="exhibit-chapter chapter-chengdu" id="chapter-chengdu" data-section="chengdu">
+      <div class="container chengdu-widescreen-head">
+        <div>
+          <span class="roman-numeral">Chapter III</span>
+          <h2 class="monument-sub">成都来电 — 城市动态视觉叙事</h2>
+        </div>
+        <p class="chengdu-synopsis">
+          以一束穿梭全城的三维流动彩带作为“城市来电信号”，在天府美术馆飞檐、360° 玻璃环廊书店、多层立体交通网与夜湖倒影间完成实景三维反求与空间穿插；自研分布式多设备 AE 分层协同管线将渲染效率提升 3 倍。
+        </p>
+      </div>
+
+      <!-- Sticky 宽银幕滚动图像序列 + 横向运动分镜胶片带 -->
+      <div class="chengdu-cinema-track" id="chengdu-sequence-track">
+        <div class="chengdu-sticky-cinema">
+          <div class="anamorphic-frame">
+            <canvas class="sequence-canvas" id="chengdu-seq-canvas" aria-label="《成都来电》三维城市彩带滚动序列画面"></canvas>
+            <div class="anamorphic-bar top">
+              <span>ROOM 03 // CHENGDU CALLING · 2958×1664 60FPS MASTER</span>
+              <span id="chengdu-seq-status">FRAME 01 / 36</span>
+            </div>
+            <div class="anamorphic-bar bottom">
+              <span>3D CAMERA TRACKING · HOLD-OUT MATTE OCCLUSION · 3.0× DISTRIBUTED RENDER</span>
+              <span>CHENGDU, CHINA</span>
+            </div>
+          </div>
+
+          <!-- 随垂直滚动横向滑行的电影分镜胶片轨 -->
+          <div class="filmstrip-viewport" aria-label="成都来电代表性分镜胶片带">
+            <div class="filmstrip-rail" id="chengdu-filmstrip-rail">
+              <figure class="film-frame"><img src="assets/images/chengdu/shot_01_logo.jpg" alt="彩带生长序幕" loading="lazy"><span>00:03 · 样条生长绘标</span></figure>
+              <figure class="film-frame"><img src="assets/images/chengdu/shot_02_museum.jpg" alt="天府艺术公园飞檐彩带" loading="lazy"><span>00:09 · 天府美术馆反求</span></figure>
+              <figure class="film-frame"><img src="assets/images/chengdu/resume_ring_clean.jpg" alt="圆形玻璃书店360度螺旋光轨" loading="lazy"><span>00:11 · 玻璃环廊三维遮挡</span></figure>
+              <figure class="film-frame"><img src="assets/images/chengdu/shot_04_skyline.jpg" alt="日落古塔与城市天际线" loading="lazy"><span>00:19 · 望江暮色天际线</span></figure>
+              <figure class="film-frame"><img src="assets/images/chengdu/shot_05_overpass.jpg" alt="城市立交俯拍流线" loading="lazy"><span>00:24 · 立交动脉匹配剪辑</span></figure>
+              <figure class="film-frame"><img src="assets/images/chengdu/shot_06_ifs.jpg" alt="春熙路IFS商圈穿插" loading="lazy"><span>00:29 · 春熙高密街景跟踪</span></figure>
+              <figure class="film-frame"><img src="assets/images/chengdu/shot_07_hello.jpg" alt="夜湖三维彩虹hello倒影" loading="lazy"><span>00:39 · 夜湖彩虹 hello 终章</span></figure>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 真实成片宽屏放映厅与极客管线拆解 -->
+      <div class="container chengdu-screening-grid">
+        <div class="chengdu-video-stage">
+          <video
+            src="assets/chengdu.mp4"
+            poster="assets/images/chengdu/shot_07_hello.jpg"
+            controls
+            playsinline
+            preload="metadata"
+          ></video>
+        </div>
+
+        <div class="chengdu-pipeline-notes">
+          <span class="chapter-kicker">WORKFLOW &amp; GRAPHICS DEBUGGING</span>
+          <h3>突破单机算力瓶颈与彩虹笔触高频穿模</h3>
+          <div class="pipeline-editorial-list">
+            <div>
+              <strong>3.0× 分布式多端协同渲染</strong>
+              <p>构建“AE 分层预渲染 + 实时合成 + 局域网多设备同步协调”定制流水线，将高负载三维序列帧拆分并行计算。</p>
+            </div>
+            <div>
+              <strong>底层穿模与摄像机识别纠偏</strong>
+              <p>深入排查图形渲染管线，修复实景 3D 摄像机焦距反求偏差，消除高曲率拐角处彩虹手写体自交叠穿模伪影。</p>
+            </div>
+          </div>
+          <div class="tag-row" data-project-tags="chengdu"></div>
+          <button type="button" class="editorial-btn primary" data-open-project="chengdu" style="margin-top:20px;">
+            进入《成都来电》六幕滚动分镜档案 ↗
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         CHAPTER IV · LUMINA (LuminaLite)
+         2.2 & 6.4 明亮暖石纸本高对比度编辑式章节（Claude / Anthropic 设计语言）
+         拒绝抽象 3D 噱头，真实呈现浏览器扩展产品界面、功能流程、二进制 IPC 架构与正常工作的演示视频
+         ====================================================================== -->
+    <section class="exhibit-chapter chapter-lumina-light" id="chapter-lumina" data-section="lumina">
       <div class="container">
-        <div class="contact-card spotlight-card reveal-item">
-          <div class="contact-top">
-            <span class="section-pill-tag">04 · Contact</span>
-            <h2 class="contact-headline">把天马行空的构想，<br>打磨为触手可及的交互体验。</h2>
-            <p class="contact-sub">
-              欢迎围绕数字媒体交互展陈、实时图形编程、动态影像或 AI 软件工程展开交流与合作。
+        <div class="lumina-editorial-header">
+          <div>
+            <span class="roman-numeral">Chapter IV</span>
+            <h2 class="lumina-heading">LuminaLite — 真知蒸馏器</h2>
+          </div>
+          <div class="lumina-header-right">
+            <span class="chapter-kicker">ROOM 04 · COGNITIVE AI PRODUCT &amp; BROWSER ARCHITECTURE</span>
+            <p>
+              针对长文与社交媒体情绪化表达泛滥的信息痛点，基于 Chrome Extension MV3 与本地 Python Native Messaging 二进制管道构建认知增强工具——量化诊断论证纯度、原位染色网页节点，并一键接力至 DeepSeek 深度思辨。
+            </p>
+            <div class="tag-row" data-project-tags="lumina"></div>
+          </div>
+        </div>
+
+        <!-- 真实产品流程与 Retina 界面交互展台 -->
+        <div class="lumina-spread-grid">
+          <div class="lumina-flow-rail" id="lumina-home-tabs" role="tablist" aria-label="LuminaLite 核心功能流程切换">
+            <!-- 由 main.js 注入三步真实产品界面流程与 IPC 协议说明 -->
+          </div>
+
+          <div class="lumina-screen-frame">
+            <img id="lumina-home-screen" src="assets/images/lumina/ui_zhihu_score.jpg" alt="LuminaLite 知乎长文逻辑纯度 78 分真实运行界面">
+            <div class="lumina-screen-caption" id="lumina-home-caption">
+              知乎长文实测：右上角悬浮《真知蒸馏报告》（逻辑纯度 78 分），同步提炼认知杂质与全景摘要。
+            </div>
+          </div>
+        </div>
+
+        <!-- 保留现有正常工作的 LuminaLite 真实录屏视频接入方案 + 跨进程架构条 -->
+        <div class="lumina-video-and-arch">
+          <div class="lumina-arch-spec">
+            <h3>跨进程全双工架构流程</h3>
+            <ol class="lumina-step-list">
+              <li><strong>DOM 双源合成嗅探</strong><span>动态适配知乎、小红书异步节点，同步捕获正文与评论流并注入唯一标识。</span></li>
+              <li><strong>4-Byte uint32 LE 二进制 IPC</strong><span>突破浏览器沙箱，经 stdin/stdout 与本地常驻 Python 宿主进行严格帧头长度校验通信。</span></li>
+              <li><strong>DeepSeek 双轨 JSON 约束</strong><span>局部轨道输出单条评论评分用于青蓝/琥珀/红左边框原位染色；全局轨道输出谬误诊断与追问议题。</span></li>
+            </ol>
+            <button type="button" class="editorial-btn dark-ink" data-open-project="lumina">
+              调阅 LuminaLite 完整档案与 IPC 二进制帧编码器 ↗
+            </button>
+          </div>
+
+          <div class="lumina-live-video-box">
+            <video
+              src="assets/lumina.mp4"
+              poster="assets/images/lumina/ui_zhihu_score.jpg"
+              controls
+              playsinline
+              preload="metadata"
+            ></video>
+            <div class="lumina-video-label">PRODUCT WALKTHROUGH · 知乎 / 小红书 / DeepSeek 追问接力全链路实机录屏 (03:15)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         CHAPTER V · 馆藏总目检索、算法工程实验档案与创作者志 (EXPERIMENTS, ABOUT & CONTACT)
+         ====================================================================== -->
+    <section class="exhibit-chapter chapter-archive-catalog" id="experiments" data-section="experiments">
+      <div class="container">
+        <!-- 保留全部四项作品快速分类索引目录（满足不删减现有筛选与跳转功能的要求） -->
+        <div class="catalog-index-block" id="projects">
+          <div class="catalog-head">
+            <div>
+              <span class="chapter-kicker">ARCHIVE INDEX · 馆藏精选总目快速调阅</span>
+              <h2 class="catalog-title">按媒介方向筛选馆藏作品</h2>
+            </div>
+            <div class="catalog-filters" id="project-filters" role="tablist" aria-label="作品分类筛选"></div>
+          </div>
+          <div class="catalog-list" id="projects-grid"></div>
+        </div>
+
+        <!-- 7 项底层算法与全栈工程实验档案 -->
+        <div class="experiments-block">
+          <div class="section-split-head">
+            <div>
+              <span class="roman-numeral">Chapter V</span>
+              <h2 class="catalog-title">算法与系统工程实验档案</h2>
+            </div>
+            <p class="section-desc">
+              涵盖 C++ 概率博弈树、44.1 万词中文 Word2Vec 语义向量空间、多线程网络探测、多策略图像分割融合、11 项底层图形学手写算子与本地大模型流式系统。点击条目展开实验数据、真实界面与交互沙盒。
             </p>
           </div>
 
-          <div class="contact-channels" id="contact-channels">
-            <!-- 由 main.js 注入真实邮箱与 GitHub -->
+          <div class="experiments-ledger" id="experiments-ledger"></div>
+        </div>
+
+        <!-- 关于创作者与公开联络（严格保留公网隐私脱敏边界） -->
+        <div class="colophon-section" id="about" data-section="about">
+          <div class="section-split-head">
+            <div>
+              <span class="chapter-kicker">CREATOR &amp; TECHNICAL SYSTEM</span>
+              <h2 class="catalog-title">关于创作者与技术谱系</h2>
+            </div>
+            <p class="section-desc">
+              所有技术标签均可点击检视其在真实作品与实验中的具体工程应用。
+            </p>
+          </div>
+
+          <div class="about-layout" id="about-content"></div>
+        </div>
+
+        <div class="contact-colophon" id="contact" data-section="contact">
+          <div class="contact-grid">
+            <div>
+              <span class="chapter-kicker">CONTACT &amp; PUBLIC ACCESS</span>
+              <h2 class="contact-title">交流与联络</h2>
+              <p class="contact-sub">欢迎围绕数字媒体交互展陈、实时图形视觉或软件工程实践展开交流。</p>
+            </div>
+            <div class="contact-channels" id="contact-channels"></div>
           </div>
 
           <footer class="site-footer">
             <div class="footer-meta">
-              <span>李佳蓬 · Personal Digital Archive</span>
-              <span class="sep">·</span>
-              <span>Digital Media & Creative Technology</span>
+              <span>李佳蓬 · IMMERSIVE DIGITAL ARCHIVE</span>
+              <span class="sep">/</span>
+              <span id="perf-telemetry-readout">FPS -- · TIER -- · WEBGL STANDBY</span>
             </div>
-            <button type="button" class="back-to-top magnetic-btn" id="back-to-top" aria-label="平滑返回页面顶部">
-              <span>回到顶部</span>
-              <span aria-hidden="true">↑</span>
+            <button type="button" class="editorial-btn" id="back-to-top" aria-label="返回序厅顶部">
+              回到序厅 ↑
             </button>
           </footer>
         </div>
@@ -225,10 +463,9 @@
     </section>
   </main>
 
-  <!-- 悬浮圆角回到顶部胶囊 -->
   <button type="button" class="floating-top-btn" id="floating-top-btn" aria-label="返回顶部" hidden>↑</button>
 
-  <!-- 沉浸式圆角项目详情数字档案弹窗（带丝滑淡入缩放与退出过渡） -->
+  <!-- 沉浸式项目详情数字档案弹窗（含内部 Sticky Zoom-out 开场与章节时间轴） -->
   <div class="archive-modal" id="project-modal" role="dialog" aria-modal="true" aria-labelledby="detail-project-title" hidden>
     <div class="archive-modal-backdrop" data-close-modal></div>
     <div class="archive-modal-sheet" id="project-modal-sheet">
@@ -238,15 +475,15 @@
       <div class="archive-topbar">
         <button type="button" class="archive-back-btn" data-close-modal>
           <span aria-hidden="true">←</span>
-          <span>返回作品集</span>
+          <span>返回展厅</span>
         </button>
-        <div class="archive-QuickNav" id="archive-section-jumps" aria-label="详情章节锚点">
-          <button type="button" data-jump="#detail-hero">主视觉</button>
-          <button type="button" data-jump="#detail-background">项目背景</button>
-          <button type="button" data-jump="#detail-showcase">演示实录</button>
-          <button type="button" data-jump="#detail-interactive">专属交互</button>
-          <button type="button" data-jump="#detail-process">制作过程</button>
-          <button type="button" data-jump="#detail-contribution">个人贡献</button>
+        <div class="archive-QuickNav" id="archive-section-jumps" aria-label="详情章节时间轴">
+          <button type="button" data-jump="#detail-hero" class="active">01 主视觉</button>
+          <button type="button" data-jump="#detail-background">02 背景</button>
+          <button type="button" data-jump="#detail-showcase">03 核心成果</button>
+          <button type="button" data-jump="#detail-interactive">04 专属交互</button>
+          <button type="button" data-jump="#detail-process">05 制作过程</button>
+          <button type="button" data-jump="#detail-contribution">06 个人贡献</button>
         </div>
         <div class="archive-topbar-right">
           <button type="button" class="archive-step-btn" id="detail-prev-top" title="上一个项目 (←)">←</button>
@@ -254,31 +491,29 @@
           <button type="button" class="archive-close-btn" data-close-modal aria-label="关闭项目档案 (Esc)">✕</button>
         </div>
       </div>
-      <div class="archive-scroll-body" id="project-detail-mount" tabindex="-1">
-        <!-- 由 ProjectDetailView.js 动态装载 -->
-      </div>
+      <div class="archive-scroll-body" id="project-detail-mount" tabindex="-1"></div>
     </div>
   </div>
 
-  <!-- 技术标签毛玻璃浮卡 -->
+  <!-- 技术标签检视面板 -->
   <aside class="tech-drawer" id="tech-drawer" role="dialog" aria-modal="false" aria-label="技术标签档案检视" hidden>
     <div class="tech-drawer-inner" id="tech-drawer-content"></div>
   </aside>
 
-  <!-- 快速命令索引面板 (⌘K / /) -->
+  <!-- 快速档案索引面板 (⌘K / /) -->
   <div class="cmd-modal" id="cmd-modal" role="dialog" aria-modal="true" aria-label="档案快速检索面板" hidden>
     <div class="cmd-backdrop" data-close-cmd></div>
     <div class="cmd-panel">
       <div class="cmd-input-row">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <input type="text" id="cmd-input" placeholder="搜索作品、技术实验、技术标签或切换主题..." autocomplete="off">
+        <span>⌕</span>
+        <input type="text" id="cmd-input" placeholder="检索展厅作品、算法实验或技术图谱标签..." autocomplete="off">
         <button type="button" class="cmd-esc" data-close-cmd>ESC</button>
       </div>
       <div class="cmd-results" id="cmd-results" role="listbox"></div>
     </div>
   </div>
 
-  <!-- 高清过程截图与实验图表灯箱 -->
+  <!-- 高清原图灯箱 -->
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="高清原图检视" hidden>
     <div class="lightbox-backdrop" data-close-lightbox></div>
     <figure class="lightbox-figure">
@@ -288,9 +523,12 @@
     </figure>
   </div>
 
-  <!-- 全局轻量反馈胶囊 Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
+  <!-- 本地化动画与平滑滚动引擎（无外部 CDN 依赖，公网 CloudBase /pro/ 路径与离线环境均稳定加载） -->
+  <script src="src/vendor/gsap.min.js"></script>
+  <script src="src/vendor/ScrollTrigger.min.js"></script>
+  <script src="src/vendor/lenis.min.js"></script>
   <script>
     if (location.protocol === 'file:') {
       const s = document.createElement('script');

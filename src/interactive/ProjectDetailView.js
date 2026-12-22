@@ -1,9 +1,10 @@
-// 项目详情七段式数字档案视图 & 四大重点项目专属深度交互引擎
+// 项目详情七段式数字档案视图（含详情页 Sticky Zoom-out 首屏叙事、章节时间轴追踪、以及严格遵循任务书第六章的无视频图片展陈规则）
 import { PROJECTS } from '../data/projects.js';
 import { PointCloudStage } from './PointCloudStage.js';
 
 let activePointCloudInstances = [];
 let activeScrollyObserver = null;
+let activeDetailCleanup = null;
 
 export function cleanupDetailInteractive() {
   activePointCloudInstances.forEach((inst) => inst.destroy());
@@ -11,6 +12,10 @@ export function cleanupDetailInteractive() {
   if (activeScrollyObserver) {
     activeScrollyObserver.disconnect();
     activeScrollyObserver = null;
+  }
+  if (activeDetailCleanup) {
+    activeDetailCleanup();
+    activeDetailCleanup = null;
   }
 }
 
@@ -45,16 +50,15 @@ function seekAndPlayMainVideo(mountEl, seconds) {
 }
 
 // ==========================================================================
-// 5.1 《云起千拱》专属交互：四幕场景切换 + 四模块技术拆解（含 24-Switch FSM 路由模拟 & 真机点云）
+// 6.1 《云起千拱》专属交互：四幕场景切换 + 四模块技术拆解
 // ==========================================================================
 function buildYunqiInteractiveHTML(project) {
   const s0 = project.scenes[0];
-  const t0 = project.techBreakdown[0];
   return `
     <div class="yunqi-interactive-suite">
       <div class="subsection-intro">
         <span class="detail-eyebrow">INTERACTIVE MODULE A · 多场景交互展陈导览</span>
-        <h3>点击古建章节切换实机画面、营造解读与手势映射逻辑</h3>
+        <h3>点击古建章节切换实机画面、营造结构解读与手势映射逻辑</h3>
       </div>
 
       <div class="exhibit-shell" id="yunqi-scene-shell">
@@ -88,14 +92,14 @@ function buildYunqiInteractiveHTML(project) {
               <p id="yunqi-scene-desc">${s0.desc}</p>
             </div>
             <div class="gesture-callout">
-              <small>TOUCHDESIGNER 原项目手势映射说明（实录视频左下角可见实拍操作）</small>
+              <small>TOUCHDESIGNER 原项目手势映射逻辑</small>
               <div id="yunqi-scene-gesture">${s0.gesture}</div>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="subsection-intro" style="margin-top:42px;">
+      <div class="subsection-intro" style="margin-top:44px;">
         <span class="detail-eyebrow">INTERACTIVE MODULE B · 实时图形与手势状态机技术拆解</span>
         <h3>深入检视点云聚合、流体粒子、24-Switch 状态机与 H.265 无损编码管线</h3>
       </div>
@@ -113,12 +117,8 @@ function buildYunqiInteractiveHTML(project) {
             .join('')}
         </div>
         <div class="exhibit-stage-grid">
-          <div class="exhibit-visual-pane" id="yunqi-tech-visual">
-            <!-- 动态切换高清技术截图或南天门源生 3D 点云聚合沙盒 -->
-          </div>
-          <div class="exhibit-info-pane" id="yunqi-tech-info">
-            <!-- 动态注入技术说明、工程指标或 24-Switch FSM 状态机交互路由面板 -->
-          </div>
+          <div class="exhibit-visual-pane" id="yunqi-tech-visual"></div>
+          <div class="exhibit-info-pane" id="yunqi-tech-info"></div>
         </div>
       </div>
     </div>
@@ -171,36 +171,17 @@ function mountYunqiLogic(mountEl, project) {
     seekAndPlayMainVideo(mountEl, Number(sceneSeekBtn.dataset.seek));
   });
 
-  // 技术拆解交互逻辑
   const techVisual = mountEl.querySelector('#yunqi-tech-visual');
   const techInfo = mountEl.querySelector('#yunqi-tech-info');
   let yunqiCloudStage = null;
 
   const fsmStates = [
-    {
-      name: '右手握拳 (Idle Lock)',
-      route: 'Switch_Lock[0] → MUTE_TRIGGER | 状态锁存防误触（端到端检测 < 4ms）'
-    },
-    {
-      name: '食指上指 (Next Chapter)',
-      route: 'MediaPipe_IdxUp → Logic_Debounce → Switch_Scene[1..4] 跨章节无缝跃迁 (< 16ms)'
-    },
-    {
-      name: '五指张开 (Step Forward)',
-      route: 'Hand_Open(5) → Count_CHOP++ → Switch_SubStage[5..12] 推进斗拱力学拆解'
-    },
-    {
-      name: '右手剪刀手 (Step Back)',
-      route: 'Victory_Pose → Count_CHOP-- → Switch_SubStage 回退上一营造节点'
-    },
-    {
-      name: '双手托举 (Build Aggregate)',
-      route: 'DualHand_Y_Lift → Ramp_Threshold[0.15→1.0] → 驱动 100k PLY 点云自下而上层层聚合'
-    },
-    {
-      name: '掌势起伏 (Water Level)',
-      route: 'Palm_Elevation_Y → Perlin_Fluid_Level → 触发安济桥敞肩小拱粒子分流泄洪'
-    }
+    { name: '右手握拳 (Idle Lock)', route: 'Switch_Lock[0] → MUTE_TRIGGER | 状态锁存防误触 (< 4ms)' },
+    { name: '食指上指 (Next Chapter)', route: 'MediaPipe_IdxUp → Logic_Debounce → Switch_Scene[1..4] 跨章节无缝跃迁 (< 16ms)' },
+    { name: '五指张开 (Step Forward)', route: 'Hand_Open(5) → Count_CHOP++ → Switch_SubStage[5..12] 推进斗拱力学拆解' },
+    { name: '右手剪刀手 (Step Back)', route: 'Victory_Pose → Count_CHOP-- → Switch_SubStage 回退上一营造节点' },
+    { name: '双手托举 (Build Aggregate)', route: 'DualHand_Y_Lift → Ramp_Threshold[0.15→1.0] → 驱动 100k PLY 点云自下而上聚合' },
+    { name: '掌势起伏 (Water Level)', route: 'Palm_Elevation_Y → Perlin_Fluid_Level → 触发安济桥敞肩小拱粒子分流泄洪' }
   ];
 
   const renderTechTab = (tb) => {
@@ -213,7 +194,7 @@ function mountYunqiLogic(mountEl, project) {
       techVisual.innerHTML = `
         <div id="yunqi-live-pc-host"></div>
         <div class="cinema-bar">
-          <span style="font:400 11px var(--font-mono);color:var(--fg-secondary);">拖动上方 Threshold 滑块，可实时体验古建三维点云自下而上的层层聚合与消散算子</span>
+          <span style="font:400 11.5px var(--font-mono);color:var(--fg-secondary);">拖动 Threshold 滑块，实时体验古建三维点云自下而上的层层聚合与消散</span>
           <button type="button" class="mini-action-btn" data-tech-seek="${tb.videoSeek}">▶ 观看视频点云营造</button>
         </div>
       `;
@@ -246,7 +227,7 @@ function mountYunqiLogic(mountEl, project) {
           tb.hasFsmSimulator
             ? `
           <div class="fsm-simulator">
-            <small style="font:500 10px var(--font-mono);color:var(--accent);">24-SWITCH 有限状态机信号路由图解（点击指令检视原项目节点拓扑）</small>
+            <small style="font:500 10.5px var(--font-mono);color:var(--accent);">24-SWITCH 有限状态机信号路由图解（点击指令检视节点拓扑）</small>
             <div class="fsm-gestures">
               ${fsmStates
                 .map(
@@ -294,7 +275,7 @@ function mountYunqiLogic(mountEl, project) {
 }
 
 // ==========================================================================
-// 5.2 《四方祥瑞——法天象地》专属交互：四方神兽导航 + 4K 展演实录 ⇄ 源生 .ply 三维点云双模态舞台
+// 6.2 《四方祥瑞——法天象地》专属交互：严格仅使用现有真实图片 + 源生 .PLY 三维点云空间检视（无任何视频！）
 // ==========================================================================
 function buildFatianInteractiveHTML(project) {
   const b0 = project.beasts[0];
@@ -302,12 +283,12 @@ function buildFatianInteractiveHTML(project) {
     <div class="fatian-interactive-suite">
       <div class="subsection-intro" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;">
         <div>
-          <span class="detail-eyebrow">DIVINE GUARDIANS STAGE · 四方神兽视觉导航与源生点云检视</span>
-          <h3 style="margin:4px 0 0;">点击神兽方位切换展演画面，或一键切入工程源生 .PLY 三维点云实时环视</h3>
+          <span class="detail-eyebrow">DIVINE GUARDIANS GALLERY · 四方神兽大幅视觉图集与源生三维点云</span>
+          <h3 style="margin:4px 0 0;">点击神兽方位切换现场实景画面，或切入源生 .PLY 点云雕塑进行三维检视</h3>
         </div>
         <div class="chapter-pills" role="group" aria-label="视图模式切换">
-          <button type="button" class="chapter-seek-btn active" data-fatian-mode="stage" style="border-color:var(--accent);">4K 展演实录视图</button>
-          <button type="button" class="chapter-seek-btn" data-fatian-mode="pointcloud">源生 .PLY 三维点云检视器</button>
+          <button type="button" class="chapter-seek-btn active" data-fatian-mode="stage">大幅实景图像视图</button>
+          <button type="button" class="chapter-seek-btn" data-fatian-mode="pointcloud">源生 .PLY 三维点云雕塑</button>
         </div>
       </div>
 
@@ -317,7 +298,7 @@ function buildFatianInteractiveHTML(project) {
             .map(
               (b, i) => `
             <button type="button" class="exhibit-tab ${i === 0 ? 'active' : ''}" role="tab" aria-selected="${i === 0}" data-beast-id="${b.id}">
-              <small>${b.direction} · ${b.timestampLabel}</small>
+              <small>${b.direction}</small>
               <span>${b.name.split(' · ')[0]}</span>
             </button>`
             )
@@ -331,9 +312,9 @@ function buildFatianInteractiveHTML(project) {
             </div>
             <div id="fatian-pc-host" hidden></div>
             <div class="cinema-bar" style="margin-top:auto;">
-              <span id="fatian-ply-meta" style="font:400 11px var(--font-mono);color:var(--fg-secondary);">${b0.plyLabel}</span>
-              <button type="button" class="mini-action-btn" id="fatian-beast-seek" data-seek="${b0.videoSeek}">
-                ▶ 播放展演实录 ${b0.timestampLabel}
+              <span id="fatian-ply-meta" style="font:400 11.5px var(--font-mono);color:var(--fg-secondary);">${b0.plyLabel}</span>
+              <button type="button" class="mini-action-btn" id="fatian-zoom-photo" data-src="${b0.image}" data-cap="${b0.name} — ${b0.desc}">
+                放大检视高清原图 ↗
               </button>
             </div>
           </div>
@@ -345,7 +326,7 @@ function buildFatianInteractiveHTML(project) {
               <p id="fatian-beast-desc">${b0.desc}</p>
             </div>
             <div class="gesture-callout">
-              <small>商业展演落地工程亮点</small>
+              <small>4K 商业现场落地与热插拔容灾架构</small>
               <ul class="exp-bullets" style="margin:6px 0 0;">
                 ${project.techHighlights.map((th) => `<li><strong>${th.title}：</strong>${th.detail}</li>`).join('')}
               </ul>
@@ -357,7 +338,7 @@ function buildFatianInteractiveHTML(project) {
   `;
 }
 
-function mountFatianLogic(mountEl, project) {
+function mountFatianLogic(mountEl, project, handlers) {
   let currentBeast = project.beasts[0];
   let mode = 'stage';
   let pcStage = null;
@@ -369,7 +350,7 @@ function mountFatianLogic(mountEl, project) {
   const beastName = mountEl.querySelector('#fatian-beast-name');
   const beastDesc = mountEl.querySelector('#fatian-beast-desc');
   const plyMeta = mountEl.querySelector('#fatian-ply-meta');
-  const seekBtn = mountEl.querySelector('#fatian-beast-seek');
+  const zoomBtn = mountEl.querySelector('#fatian-zoom-photo');
 
   const ensurePointCloud = () => {
     if (!pcStage) {
@@ -388,9 +369,7 @@ function mountFatianLogic(mountEl, project) {
     mbtn.addEventListener('click', () => {
       mode = mbtn.dataset.fatianMode;
       mountEl.querySelectorAll('[data-fatian-mode]').forEach((b) => {
-        const active = b === mbtn;
-        b.classList.toggle('active', active);
-        b.style.borderColor = active ? 'var(--accent)' : '';
+        b.classList.toggle('active', b === mbtn);
       });
       if (mode === 'pointcloud') {
         photoWrap.hidden = true;
@@ -420,29 +399,31 @@ function mountFatianLogic(mountEl, project) {
       beastDesc.textContent = b.desc;
       triggerSwapAnim(beastName.parentElement);
       plyMeta.textContent = b.plyLabel;
-      seekBtn.dataset.seek = b.videoSeek;
-      seekBtn.textContent = `▶ 播放展演实录 ${b.timestampLabel}`;
+      if (zoomBtn) {
+        zoomBtn.dataset.src = b.image;
+        zoomBtn.dataset.cap = `${b.name} — ${b.desc}`;
+      }
       if (mode === 'pointcloud' && pcStage) {
         pcStage.setModel(b.plyKey, false);
       }
     });
   });
 
-  seekBtn?.addEventListener('click', () => {
-    seekAndPlayMainVideo(mountEl, Number(seekBtn.dataset.seek));
+  zoomBtn?.addEventListener('click', () => {
+    handlers?.onOpenLightbox?.(zoomBtn.dataset.src, zoomBtn.dataset.cap);
   });
 }
 
 // ==========================================================================
-// 5.3 《成都来电》专属交互：六幕滚动叙事（Scrollytelling）粘性视觉切换
+// 6.3 《成都来电》专属交互：电影宽画幅六幕滚动叙事（Scrollytelling）
 // ==========================================================================
 function buildChengduInteractiveHTML(project) {
   const c0 = project.scrollyChapters[0];
   return `
     <div class="chengdu-scrolly-suite">
       <div class="subsection-intro">
-        <span class="detail-eyebrow">SCROLLYTELLING NARRATIVE · 六幕城市视觉滚动叙事</span>
-        <h3>向下滚动（或点击任一分镜卡片），左侧画幅将随叙事节奏切换地标镜头与技术拆解</h3>
+        <span class="detail-eyebrow">SCROLLYTELLING NARRATIVE · 宽画幅六幕城市视觉滚动叙事</span>
+        <h3>向下滚动（或点击分镜卡），左侧粘性画幅将同步切换地标构图与后期管线解析</h3>
       </div>
 
       <div class="scrolly-container">
@@ -518,7 +499,7 @@ function mountChengduLogic(mountEl, project) {
         }
       });
     },
-    { root: scrollRoot, rootMargin: '-28% 0px -45% 0px', threshold: 0.15 }
+    { root: scrollRoot, rootMargin: '-25% 0px -45% 0px', threshold: 0.15 }
   );
   cards.forEach((c) => activeScrollyObserver.observe(c));
 
@@ -528,15 +509,14 @@ function mountChengduLogic(mountEl, project) {
 }
 
 // ==========================================================================
-// 5.4 LuminaLite 专属交互：真实产品界面切换 + MV3 Native Messaging 4字节二进制 IPC 报文透视器
+// 6.4 LuminaLite 专属交互：真实产品界面流程 + 4字节二进制 IPC 报文透视
 // ==========================================================================
 function buildLuminaInteractiveHTML(project) {
-  const m0 = project.productModules[0];
   return `
     <div class="lumina-product-suite">
       <div class="subsection-intro">
-        <span class="detail-eyebrow">PRODUCT ARCHITECTURE & LIVE UI · 认知蒸馏产品模块检视</span>
-        <h3>切换检视知乎长文蒸馏、小红书谬误着色、DeepSeek 自动接力与底层二进制 IPC 协议帧</h3>
+        <span class="detail-eyebrow">PRODUCT FLOW & IPC PROTOCOL · 真实产品界面与跨进程交互逻辑</span>
+        <h3>切换检视知乎长文蒸馏、小红书谬误染色、DeepSeek 自动接力与底层二进制 IPC 协议帧</h3>
       </div>
 
       <div class="exhibit-shell">
@@ -587,19 +567,19 @@ function mountLuminaLogic(mountEl, project) {
 
       visualPane.innerHTML = `
         <div class="ipc-diagram">
-          <div style="font-size:11px;color:#5ce1e6;">CHROME MV3 ⇄ PYTHON NATIVE HOST (stdin/stdout IPC)</div>
+          <div style="font-size:11px;color:var(--accent);">CHROME MV3 ⇄ PYTHON NATIVE HOST (stdin/stdout IPC)</div>
           <div class="ipc-hops">
             <div class="ipc-hop"><strong>1. content.js</strong>DOM 嗅探与青绿/橙/红原位边框着色</div>
             <div class="ipc-hop"><strong>2. background.js</strong>Service Worker connectNative 全双工管道</div>
             <div class="ipc-hop"><strong>3. host.py</strong>解析 4-Byte LE 帧头 + SSL/超时重试调度</div>
             <div class="ipc-hop"><strong>4. DeepSeek API</strong>JSON Mode 双轨输出逻辑纯度与认知杂质</div>
           </div>
-          <label style="font-size:11px;color:#a1a7b5;margin-top:4px;">
+          <label style="font-size:11.5px;color:#a39e93;margin-top:4px;">
             输入或修改模拟捕获文本，实时计算 Native Messaging 4 字节小端二进制长度前缀：
-            <input type="text" id="ipc-live-input" value="人工智能给我大学四年的本科生活带来的撕裂感" style="width:100%;margin-top:6px;padding:8px 10px;background:#11151e;border:1px solid rgba(255,255,255,0.2);color:#f3f4f6;">
+            <input type="text" id="ipc-live-input" value="人工智能给我大学四年的本科生活带来的撕裂感" style="width:100%;margin-top:6px;padding:8px 10px;background:#111114;border:1px solid rgba(255,255,255,0.18);color:#f2efe9;">
           </label>
           <div class="ipc-packet" id="ipc-packet-out">
-            <div><span style="color:#d4f268;">[4-Byte uint32 LE Header]</span> ${hex} (${byteLen} bytes UTF-8)</div>
+            <div><span style="color:#d4a86a;">[4-Byte uint32 LE Header]</span> ${hex} (${byteLen} bytes UTF-8)</div>
             <div style="margin-top:6px;word-break:break-all;color:#cbd5e1;">${samplePayload}</div>
           </div>
         </div>
@@ -615,7 +595,7 @@ function mountLuminaLogic(mountEl, project) {
         });
         const info = encodeNativeMessagingHeaderHex(json);
         out.innerHTML = `
-          <div><span style="color:#d4f268;">[4-Byte uint32 LE Header]</span> ${info.hex} (${info.byteLen} bytes UTF-8)</div>
+          <div><span style="color:#d4a86a;">[4-Byte uint32 LE Header]</span> ${info.hex} (${info.byteLen} bytes UTF-8)</div>
           <div style="margin-top:6px;word-break:break-all;color:#cbd5e1;">${json}</div>
         `;
       });
@@ -641,6 +621,7 @@ function mountLuminaLogic(mountEl, project) {
         const img = visualPane.querySelector('#lumina-mod-img');
         img.src = subToggle ? mod.secondaryImage : mod.image;
         e.currentTarget.textContent = subToggle ? '返回逻辑纯度仪表视图' : '切换报告详情 / 评论区着色视图';
+        triggerSwapAnim(img);
       });
 
       visualPane.querySelector('[data-lumina-seek]')?.addEventListener('click', (e) => {
@@ -679,15 +660,10 @@ function mountLuminaLogic(mountEl, project) {
   renderModule(project.productModules[0]);
 }
 
-// ==========================================================================
-// 组装完整七段式项目数字档案页面
-// ==========================================================================
 function buildChapterSeekButtons(project) {
   let chapters = [];
   if (project.scenes) {
     chapters = project.scenes.map((s) => ({ label: `${s.timestampLabel} ${s.title.split(' · ')[0]}`, time: s.timestamp }));
-  } else if (project.beasts) {
-    chapters = project.beasts.map((b) => ({ label: `${b.timestampLabel} ${b.direction}`, time: b.videoSeek }));
   } else if (project.scrollyChapters) {
     chapters = project.scrollyChapters.map((c) => ({ label: `${c.timestampLabel} ${c.title.split(' · ')[0]}`, time: c.timestamp }));
   } else if (project.productModules) {
@@ -696,6 +672,63 @@ function buildChapterSeekButtons(project) {
   return chapters
     .map((ch) => `<button type="button" class="chapter-seek-btn" data-video-chapter="${ch.time}">${ch.label}</button>`)
     .join('');
+}
+
+// 第三部分：根据项目是否提供视频，区分渲染“真实视频影院”或“大幅展演实景影像图集”（严格遵守 6.2 规范）
+function buildCoreDeliverableSection(project) {
+  if (!project.hasVideo) {
+    return `
+      <section class="detail-block" id="detail-showcase">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:22px;flex-wrap:wrap;">
+          <div>
+            <span class="detail-eyebrow">03 / EXHIBITION PHOTOGRAPHY · 大幅实景展演视觉档案</span>
+            <h2 style="margin:0;font-size:26px;font-weight:500;">古都长安夜空四象显化与南天门全息视角（点击任一画幅可全屏检视）</h2>
+          </div>
+          <span style="font:400 11.5px var(--font-mono);color:var(--fg-muted);">${project.videoSpec}</span>
+        </div>
+
+        <div class="fatian-detail-triptych">
+          <button type="button" class="fatian-plate-main" data-lightbox-src="assets/images/fatian/panorama_four.jpg" data-lightbox-cap="《四方祥瑞——法天象地》主舞台全景：四方神兽粒子悬浮于古都长安屋脊与焰火上空">
+            <img src="assets/images/fatian/panorama_four.jpg" alt="四方神兽位于古都长安上空全景">
+            <span>PLATE 01 · 古都长安主舞台四象齐聚全景 ↗</span>
+          </button>
+          <div class="fatian-plate-side">
+            <button type="button" class="fatian-plate-sub" data-lightbox-src="assets/images/fatian/beast_qilin_palace.jpg" data-lightbox-cap="南天门仰视全息机位：高密度麒麟粒子与天宫古殿空间对望">
+              <img src="assets/images/fatian/beast_qilin_palace.jpg" alt="南天门仰视神兽与古殿">
+              <span>PLATE 02 · 南天门仰视全息机位 ↗</span>
+            </button>
+            <button type="button" class="fatian-plate-sub" data-lightbox-src="assets/images/fatian/resume_td_editor.jpg" data-lightbox-cap="TouchDesigner 实时渲染管线与 MediaPipe 手势切换联调现场">
+              <img src="assets/images/fatian/resume_td_editor.jpg" alt="TouchDesigner 手势控制节点网络">
+              <span>PLATE 03 · TouchDesigner 手势切换工程实况 ↗</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  return `
+    <section class="detail-block" id="detail-showcase">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:18px;flex-wrap:wrap;">
+        <div>
+          <span class="detail-eyebrow">03 / CORE DELIVERABLE · 真实项目演示实录</span>
+          <h2 style="margin:0;font-size:26px;font-weight:500;">原始演示影像与关键时间轴节点索引</h2>
+        </div>
+        <span style="font:400 11.5px var(--font-mono);color:var(--fg-muted);">${project.videoSpec} · 时长 ${project.videoDuration}</span>
+      </div>
+
+      <div class="cinema-box">
+        <video id="detail-main-video" controls playsinline preload="metadata" poster="${project.cover}">
+          <source src="${project.video}" type="video/mp4">
+          当前浏览器暂不支持 HTML5 视频播放。
+        </video>
+        <div class="cinema-bar">
+          <span style="font:500 11px var(--font-mono);color:var(--accent);">章节时间轴直达：</span>
+          <div class="chapter-pills">${buildChapterSeekButtons(project)}</div>
+        </div>
+      </div>
+    </section>
+  `;
 }
 
 export function renderProjectDetail(mountEl, projectId, handlers) {
@@ -712,23 +745,29 @@ export function renderProjectDetail(mountEl, projectId, handlers) {
   else if (project.id === 'lumina') signatureHTML = buildLuminaInteractiveHTML(project);
 
   mountEl.innerHTML = `
-    <article class="detail-wrap">
-      <!-- 第一部分：项目主视觉 -->
-      <section class="detail-block" id="detail-hero">
-        <div class="detail-hero-head">
-          <div>
+    <!-- 详情页 Sticky Zoom-out 全屏开场场景（随内部滚动平滑缩放裁切归入档案正文，支持反向精确回放） -->
+    <section class="detail-sticky-zoom-track" id="detail-hero">
+      <div class="detail-sticky-viewport">
+        <div class="detail-zoom-frame" id="detail-zoom-frame">
+          <img src="${project.heroFrame}" alt="${project.title} 主视觉画面">
+          <div class="detail-zoom-veil"></div>
+          <div class="detail-zoom-caption" id="detail-zoom-caption">
             <span class="detail-eyebrow">ARCHIVE NO.${project.index} · ${project.categoryLabel.toUpperCase()} · ${project.period}</span>
             <h1 id="detail-project-title">${project.title}</h1>
             <p class="detail-en-sub">${project.titleEn} — ${project.award}</p>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <article class="detail-wrap">
+      <!-- 作品题记与核心量化指标 -->
+      <section class="detail-block" style="padding-top:18px;">
+        <div class="detail-hero-head">
           <div>
             <p class="detail-hero-summary">${project.oneLiner}</p>
-            <div class="tag-list">${renderTagChips(project.tags)}</div>
           </div>
-        </div>
-
-        <div class="detail-hero-visual">
-          <img src="${project.heroFrame}" alt="${project.title} 主视觉画面">
+          <div class="tag-list" style="justify-content:flex-end;">${renderTagChips(project.tags)}</div>
         </div>
         <div class="metrics-strip">
           ${project.metrics
@@ -759,27 +798,8 @@ export function renderProjectDetail(mountEl, projectId, handlers) {
         </div>
       </section>
 
-      <!-- 第三部分：核心成果（真实演示视频与章节直达） -->
-      <section class="detail-block" id="detail-showcase">
-        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:18px;flex-wrap:wrap;">
-          <div>
-            <span class="detail-eyebrow">03 / CORE DELIVERABLE · 真实项目演示实录</span>
-            <h2 style="margin:0;font-size:26px;font-weight:500;">原始演示影像与关键节点索引</h2>
-          </div>
-          <span style="font:400 11px var(--font-mono);color:var(--fg-muted);">${project.videoSpec} · 时长 ${project.videoDuration}</span>
-        </div>
-
-        <div class="cinema-box">
-          <video id="detail-main-video" controls playsinline preload="metadata" poster="${project.cover}">
-            <source src="${project.video}" type="video/mp4">
-            当前浏览器暂不支持 HTML5 视频播放。
-          </video>
-          <div class="cinema-bar">
-            <span style="font:500 10.5px var(--font-mono);color:var(--accent);">章节快速定位：</span>
-            <div class="chapter-pills">${buildChapterSeekButtons(project)}</div>
-          </div>
-        </div>
-      </section>
+      <!-- 第三部分：核心成果（按是否有视频智能呈现影院或大幅摄影图集） -->
+      ${buildCoreDeliverableSection(project)}
 
       <!-- 第四部分：专属交互与技术实现 -->
       <section class="detail-block" id="detail-interactive">
@@ -815,7 +835,6 @@ export function renderProjectDetail(mountEl, projectId, handlers) {
         <span class="detail-eyebrow">06 / PERSONAL CONTRIBUTION · 个人角色与实际工作</span>
         <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:12px;">
           <h2 style="margin:0;font-size:24px;font-weight:500;">本人承担职责：${project.role}</h2>
-          <span style="font:400 11px var(--font-mono);color:var(--fg-muted);">严格核对自个人真实项目履历</span>
         </div>
         <ul class="contrib-list">
           ${project.contribution.map((item) => `<li><span>${item}</span></li>`).join('')}
@@ -829,7 +848,7 @@ export function renderProjectDetail(mountEl, projectId, handlers) {
           <strong>${prevProject.title}</strong>
         </button>
         <button type="button" class="btn-ghost" data-close-modal>
-          <span>返回全部作品</span>
+          <span>返回展览空间</span>
         </button>
         <button type="button" class="neighbor-btn next" data-goto-project="${nextProject.id}">
           <small>NEXT ARCHIVE · ${nextProject.index} →</small>
@@ -839,20 +858,56 @@ export function renderProjectDetail(mountEl, projectId, handlers) {
     </article>
   `;
 
-  // 挂载章节定位按钮
+  // 详情页内部 Sticky Zoom-out + 章节时间轴高亮驱动（支持正向与反向滚动精确还原）
+  const zoomTrack = mountEl.querySelector('#detail-hero');
+  const zoomFrame = mountEl.querySelector('#detail-zoom-frame');
+  const zoomCap = mountEl.querySelector('#detail-zoom-caption');
+  const jumpBtns = Array.from(document.querySelectorAll('#archive-section-jumps [data-jump]'));
+  const sectionTargets = ['#detail-hero', '#detail-background', '#detail-showcase', '#detail-interactive', '#detail-process', '#detail-contribution']
+    .map((sel) => ({ sel, el: mountEl.querySelector(sel) }))
+    .filter((x) => x.el);
+
+  const onDetailScroll = () => {
+    const st = mountEl.scrollTop;
+    if (zoomTrack && zoomFrame) {
+      const trackH = Math.max(1, zoomTrack.offsetHeight - mountEl.clientHeight);
+      const p = Math.max(0, Math.min(1, st / trackH));
+      const scale = 1 - p * 0.12;
+      const radius = Math.round(p * 16);
+      const insetX = (p * 4.2).toFixed(2);
+      const insetY = (p * 3.2).toFixed(2);
+      zoomFrame.style.transform = `scale(${scale.toFixed(4)})`;
+      zoomFrame.style.clipPath = `inset(${insetY}% ${insetX}% round ${radius}px)`;
+      if (zoomCap) {
+        zoomCap.style.transform = `translate3d(0, ${(-p * 26).toFixed(1)}px, 0)`;
+      }
+    }
+
+    // 同步顶栏章节时间轴指示器
+    let activeSel = '#detail-hero';
+    const thresholdY = st + mountEl.clientHeight * 0.35;
+    for (const item of sectionTargets) {
+      if (item.el.offsetTop <= thresholdY) {
+        activeSel = item.sel;
+      }
+    }
+    jumpBtns.forEach((b) => b.classList.toggle('active', b.dataset.jump === activeSel));
+  };
+
+  mountEl.addEventListener('scroll', onDetailScroll, { passive: true });
+  activeDetailCleanup = () => mountEl.removeEventListener('scroll', onDetailScroll);
+
   mountEl.querySelectorAll('[data-video-chapter]').forEach((btn) => {
     btn.addEventListener('click', () => {
       seekAndPlayMainVideo(mountEl, Number(btn.dataset.videoChapter));
     });
   });
 
-  // 挂载四大项目各自的专属交互逻辑
   if (project.id === 'yunqi') mountYunqiLogic(mountEl, project);
-  else if (project.id === 'fatian') mountFatianLogic(mountEl, project);
+  else if (project.id === 'fatian') mountFatianLogic(mountEl, project, handlers);
   else if (project.id === 'chengdu') mountChengduLogic(mountEl, project);
   else if (project.id === 'lumina') mountLuminaLogic(mountEl, project);
 
-  // 挂载相邻项目切换、技术标签与大图灯箱事件
   mountEl.querySelectorAll('[data-goto-project]').forEach((btn) => {
     btn.addEventListener('click', () => handlers.onSelectProject(btn.dataset.gotoProject));
   });
@@ -872,5 +927,6 @@ export function renderProjectDetail(mountEl, projectId, handlers) {
   });
 
   mountEl.scrollTop = 0;
+  onDetailScroll();
   return { prevId: prevProject.id, nextId: nextProject.id };
 }
