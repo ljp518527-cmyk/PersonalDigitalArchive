@@ -1,0 +1,44 @@
+{
+  "qinglong": {
+    "source": "法天象地/TD/long.ply",
+    "originalVertices": 42600,
+    "sampledVertices": 14000,
+    "bytes": 140000,
+    "bboxSpan": 3.56
+  },
+  "zhuque": {
+    "source": "法天象地/TD/Bird.ply",
+    "originalVertices": 15519,
+    "sampledVertices": 14000,
+    "bytes": 140000,
+    "bboxSpan": 275.928
+  },
+  "bahu_lion": {
+    "source": "法天象地/TD/Lion .ply",
+    "originalVertices": 16213,
+    "sampledVertices": 14000,
+    "bytes": 140000,
+    "bboxSpan": 18.926
+  },
+  "qilin": {
+    "source": "法天象地/TD/Qilin.ply",
+    "originalVertices": 223930,
+    "sampledVertices": 16000,
+    "bytes": 160000,
+    "bboxSpan": 7.687
+  },
+  "palace": {
+    "source": "法天象地/TD/palace.ply",
+    "originalVertices": 14653,
+    "sampledVertices": 14000,
+    "bytes": 140000,
+    "bboxSpan": 785.859
+  },
+  "nantianmen": {
+    "source": "法天象地/TD/nantianmen.ply",
+    "originalVertices": 317148,
+    "sampledVertices": 18000,
+    "bytes": 180000,
+    "bboxSpan": 17.248
+  }
+}

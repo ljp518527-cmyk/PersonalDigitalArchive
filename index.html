@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8fafc">
+  <meta name="description" content="李佳蓬个人数字作品档案（Personal Digital Archive）——聚焦数字艺术、TouchDesigner 实时点云交互展陈、三维城市影像与 AI 认知工程系统。">
+  <title>李佳蓬 · 个人数字作品档案 — Personal Digital Archive</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至主要内容</a>
+
+  <!-- 页面顶部滚动进度流光条 -->
+  <div class="top-scroll-bar" id="page-scroll-progress" aria-hidden="true"></div>
+
+  <!-- Google Antigravity / Apple 风格柔和极光氛围层 + 实时交互粒子画布 -->
+  <div class="ambient-aurora" aria-hidden="true">
+    <span class="aurora-blob blob-1"></span>
+    <span class="aurora-blob blob-2"></span>
+    <span class="aurora-blob blob-3"></span>
+  </div>
+  <canvas class="ambient-particles-canvas" id="ambient-particles" aria-hidden="true"></canvas>
+
+  <!-- 悬浮胶囊毛玻璃导航栏 (Apple / Google Floating Pill Dock) -->
+  <header class="site-header" id="top">
+    <div class="header-capsule">
+      <a class="brand" href="#home" aria-label="返回首页">
+        <span class="brand-emblem" aria-hidden="true">
+          <span class="brand-dot"></span>
+        </span>
+        <span class="brand-text">
+          <strong>李佳蓬</strong>
+          <small>Digital Archive</small>
+        </span>
+      </a>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="主导航">
+        <a href="#home" data-nav="home" class="active">首页</a>
+        <a href="#projects" data-nav="projects">精选作品</a>
+        <a href="#experiments" data-nav="experiments">技术实验</a>
+        <a href="#about" data-nav="about">关于我</a>
+        <a href="#contact" data-nav="contact">联系</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="cmd-trigger" id="cmd-trigger" aria-label="打开快速档案索引 (快捷键 Command+K 或 /)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="cmd-label">快速检索</span>
+          <kbd>⌘K</kbd>
+        </button>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="切换深色或浅色主题" title="切换清透白昼 / 深空暗夜主题">
+          <span class="theme-dot" aria-hidden="true"></span>
+          <span class="theme-text" id="theme-label">清透浅色</span>
+        </button>
+        <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="展开导航菜单" aria-expanded="false" aria-controls="primary-nav">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- 1. HOME: 首屏现代大厂质感排版 + 实时动态视频 Bento 展台 -->
+    <section class="hero-section" id="home" data-section="home">
+      <div class="container">
+        <div class="hero-editorial">
+          <div class="hero-headline-wrap reveal-item">
+            <div class="hero-badge-pill">
+              <span class="pulse-dot" aria-hidden="true"></span>
+              <span>Creative Technology · Interactive Media · AI Systems</span>
+            </div>
+            <h1 class="hero-headline">
+              让东方文化意象与<br>
+              <span class="gradient-headline">实时计算媒介</span>自然共鸣
+            </h1>
+            <p class="hero-lead">
+              我是李佳蓬，数字媒体技术方向创作者与开发者。专注于将十万级三维点云、动态城市影像与跨进程 AI 工具链转化为流畅、直观、可交互的数字体验。
+            </p>
+            <div class="hero-cta-row">
+              <a href="#projects" class="btn-primary magnetic-btn">
+                <span>探索精选作品</span>
+                <span aria-hidden="true">↓</span>
+              </a>
+              <button type="button" class="btn-ghost magnetic-btn" data-open-project="yunqi">
+                <span>体验《云起千拱》交互档案</span>
+                <span aria-hidden="true">↗</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 右侧精炼个人亮点浮卡 (Google/Apple Bento Quick Facts) -->
+          <div class="hero-stats-bento reveal-item" style="--stagger: 100ms;">
+            <div class="mini-stat-card spotlight-card">
+              <small>实时点云渲染</small>
+              <strong>100,000+</strong>
+              <span>TouchDesigner 三维粒子与 &lt;16ms 手势状态机</span>
+            </div>
+            <div class="mini-stat-card spotlight-card">
+              <small>多端协同管线</small>
+              <strong>3.0× 提速</strong>
+              <span>4K 全息商业展演零丢包与分布式分层渲染</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 首屏 Apple Keynote 级圆角 Bento 动态视频联屏展台 -->
+        <div class="hero-showcase reveal-item" id="hero-showcase" style="--stagger: 180ms;">
+          <div class="hero-stage-shell">
+            <div class="hero-stage-frame" id="hero-parallax-stage">
+              <div class="hero-stage-media" id="hero-stage-media">
+                <!-- 由 main.js 注入无裁切 16:9 静音高清预览视频流与丝滑淡入淡出转场 -->
+              </div>
+            </div>
+            <div class="hero-stage-caption" id="hero-stage-caption">
+              <!-- 由 main.js 注入作品标题、简介与一键打开档案胶囊按钮（不遮挡视频画面字幕） -->
+            </div>
+          </div>
+
+          <div class="hero-triptych-rail" id="hero-triptych-rail" role="tablist" aria-label="首页三大核心代表作品切换">
+            <!-- 由 main.js 注入《云起千拱》《四方祥瑞——法天象地》《成都来电》带自动播放进度条的圆角导览卡 -->
+          </div>
+        </div>
+
+        <!-- 首页三轴创作方向圆角 Bento 卡片 -->
+        <div class="hero-pillars" id="hero-pillars">
+          <!-- 由 main.js 注入三条创作轴线 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. PROJECTS: 精选作品胶囊筛选与悬停视频预览 Bento 卡片 -->
+    <section class="section projects-section" id="projects" data-section="projects">
+      <div class="container">
+        <div class="section-header reveal-item">
+          <div>
+            <span class="section-pill-tag">01 · Selected Works</span>
+            <h2 class="section-title">精选作品档案</h2>
+          </div>
+          <p class="section-desc">
+            将鼠标悬停于作品卡片可实时预览动态画面与光影反馈；点击卡片进入完整七段式数字档案与专属交互实验台，点击任意技术标签可跨项目检索技术实践。
+          </p>
+        </div>
+
+        <div class="filter-bar-wrap reveal-item">
+          <div class="segmented-filters" id="project-filters" role="tablist" aria-label="作品分类筛选">
+            <!-- 由 main.js 渲染圆角胶囊分段筛选器 -->
+          </div>
+          <span class="filter-tip">悬停预览动态影像 · 点击标签检视技术图谱</span>
+        </div>
+
+        <div class="projects-grid" id="projects-grid">
+          <!-- 由 main.js 渲染圆角毛玻璃 + 鼠标追光 + 悬停动态视频预览的作品卡片 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. EXPERIMENTS: 圆角抽屉式技术实验档案库 -->
+    <section class="section experiments-section" id="experiments" data-section="experiments">
+      <div class="container">
+        <div class="section-header reveal-item">
+          <div>
+            <span class="section-pill-tag">02 · Technical Experiments</span>
+            <h2 class="section-title">算法与系统工程实验</h2>
+          </div>
+          <p class="section-desc">
+            收纳 7 项底层算法与全栈工程实验——涵盖 C++ 概率博弈树、44.1 万词中文 Word2Vec 语义空间、多策略图像分割融合与本地大模型流式问答。点击任一卡片平滑展开交互沙盒与实机截图。
+          </p>
+        </div>
+
+        <div class="experiments-ledger" id="experiments-ledger">
+          <!-- 由 ExperimentsLab.js 渲染圆角折叠卡片与实时算法沙盒 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ABOUT: 个人背景、竞赛荣誉与真实分级技术矩阵 -->
+    <section class="section about-section" id="about" data-section="about">
+      <div class="container">
+        <div class="section-header reveal-item">
+          <div>
+            <span class="section-pill-tag">03 · About Creator</span>
+            <h2 class="section-title">在创意视觉与硬核工程之间</h2>
+          </div>
+          <p class="section-desc">
+            真实记录教育背景、核心高分课程、学科竞赛经历与按项目实战归类的技术体系。
+          </p>
+        </div>
+
+        <div class="about-layout" id="about-content">
+          <!-- 由 main.js 渲染 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. CONTACT: Apple/Google 质感圆角联络卡 -->
+    <section class="section contact-section" id="contact" data-section="contact">
+      <div class="container">
+        <div class="contact-card spotlight-card reveal-item">
+          <div class="contact-top">
+            <span class="section-pill-tag">04 · Contact</span>
+            <h2 class="contact-headline">把天马行空的构想，<br>打磨为触手可及的交互体验。</h2>
+            <p class="contact-sub">
+              欢迎围绕数字媒体交互展陈、实时图形编程、动态影像或 AI 软件工程展开交流与合作。
+            </p>
+          </div>
+
+          <div class="contact-channels" id="contact-channels">
+            <!-- 由 main.js 注入真实邮箱与 GitHub -->
+          </div>
+
+          <footer class="site-footer">
+            <div class="footer-meta">
+              <span>李佳蓬 · Personal Digital Archive</span>
+              <span class="sep">·</span>
+              <span>Digital Media & Creative Technology</span>
+            </div>
+            <button type="button" class="back-to-top magnetic-btn" id="back-to-top" aria-label="平滑返回页面顶部">
+              <span>回到顶部</span>
+              <span aria-hidden="true">↑</span>
+            </button>
+          </footer>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 悬浮圆角回到顶部胶囊 -->
+  <button type="button" class="floating-top-btn" id="floating-top-btn" aria-label="返回顶部" hidden>↑</button>
+
+  <!-- 沉浸式圆角项目详情数字档案弹窗（带丝滑淡入缩放与退出过渡） -->
+  <div class="archive-modal" id="project-modal" role="dialog" aria-modal="true" aria-labelledby="detail-project-title" hidden>
+    <div class="archive-modal-backdrop" data-close-modal></div>
+    <div class="archive-modal-sheet" id="project-modal-sheet">
+      <div class="archive-progress-track" aria-hidden="true">
+        <div class="archive-progress-bar" id="archive-scroll-progress"></div>
+      </div>
+      <div class="archive-topbar">
+        <button type="button" class="archive-back-btn" data-close-modal>
+          <span aria-hidden="true">←</span>
+          <span>返回作品集</span>
+        </button>
+        <div class="archive-QuickNav" id="archive-section-jumps" aria-label="详情章节锚点">
+          <button type="button" data-jump="#detail-hero">主视觉</button>
+          <button type="button" data-jump="#detail-background">项目背景</button>
+          <button type="button" data-jump="#detail-showcase">演示实录</button>
+          <button type="button" data-jump="#detail-interactive">专属交互</button>
+          <button type="button" data-jump="#detail-process">制作过程</button>
+          <button type="button" data-jump="#detail-contribution">个人贡献</button>
+        </div>
+        <div class="archive-topbar-right">
+          <button type="button" class="archive-step-btn" id="detail-prev-top" title="上一个项目 (←)">←</button>
+          <button type="button" class="archive-step-btn" id="detail-next-top" title="下一个项目 (→)">→</button>
+          <button type="button" class="archive-close-btn" data-close-modal aria-label="关闭项目档案 (Esc)">✕</button>
+        </div>
+      </div>
+      <div class="archive-scroll-body" id="project-detail-mount" tabindex="-1">
+        <!-- 由 ProjectDetailView.js 动态装载 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 技术标签毛玻璃浮卡 -->
+  <aside class="tech-drawer" id="tech-drawer" role="dialog" aria-modal="false" aria-label="技术标签档案检视" hidden>
+    <div class="tech-drawer-inner" id="tech-drawer-content"></div>
+  </aside>
+
+  <!-- 快速命令索引面板 (⌘K / /) -->
+  <div class="cmd-modal" id="cmd-modal" role="dialog" aria-modal="true" aria-label="档案快速检索面板" hidden>
+    <div class="cmd-backdrop" data-close-cmd></div>
+    <div class="cmd-panel">
+      <div class="cmd-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="cmd-input" placeholder="搜索作品、技术实验、技术标签或切换主题..." autocomplete="off">
+        <button type="button" class="cmd-esc" data-close-cmd>ESC</button>
+      </div>
+      <div class="cmd-results" id="cmd-results" role="listbox"></div>
+    </div>
+  </div>
+
+  <!-- 高清过程截图与实验图表灯箱 -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="高清原图检视" hidden>
+    <div class="lightbox-backdrop" data-close-lightbox></div>
+    <figure class="lightbox-figure">
+      <button type="button" class="lightbox-close" data-close-lightbox aria-label="关闭大图">✕</button>
+      <img id="lightbox-img" src="" alt="">
+      <figcaption id="lightbox-caption"></figcaption>
+    </figure>
+  </div>
+
+  <!-- 全局轻量反馈胶囊 Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script>
+    if (location.protocol === 'file:') {
+      const s = document.createElement('script');
+      s.src = 'dist/standalone.bundle.js';
+      document.body.appendChild(s);
+    } else {
+      const m = document.createElement('script');
+      m.type = 'module';
+      m.src = 'src/main.js';
+      document.body.appendChild(m);
+    }
+  </script>
+</body>
+</html>
