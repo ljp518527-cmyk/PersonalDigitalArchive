@@ -58,7 +58,7 @@ async function loadPointCloudBuffer(modelKey) {
   return parsed;
 }
 
-const MAX_POINTS = 18000;
+const MAX_POINTS = 72000;
 
 export class PointCloudStage {
   constructor(mountEl, options = {}) {
@@ -89,7 +89,7 @@ export class PointCloudStage {
     for (let i = 0; i < MAX_POINTS; i++) {
       this.seeds[i] = (i * 0.61803398875) % 1.0;
     }
-    this.activeCount = 14000;
+    this.activeCount = 65000;
 
     this.renderShell();
     this.initRenderer();
@@ -115,7 +115,7 @@ export class PointCloudStage {
             <span>Perlin 流体扰动</span>
             <input type="range" min="0" max="100" value="${Math.round(this.turbulence * 100)}" data-pc-noise>
           </label>
-          <button type="button" class="mini-action-btn" data-pc-autorotate style="color:#f3f4f6;border-color:rgba(255,255,255,0.28);">
+          <button type="button" class="mini-action-btn" data-pc-autorotate style="background:rgba(28,25,22,0.82);color:#f5f0e8;border-color:rgba(235,228,216,0.24);">
             ${this.autoRotate ? '暂停自转' : '开启自转'}
           </button>
         </div>
@@ -172,10 +172,10 @@ export class PointCloudStage {
         vec4 mvPos = uView * vec4(finalPos, 1.0);
         gl_Position = uProj * mvPos;
 
-        float dist = max(0.8, -mvPos.z);
-        gl_PointSize = clamp((3.4 * uPixelRatio) / dist, 1.4, 7.0);
-        vColor = mix(baseCol, vec3(0.83, 0.95, 0.41), dis * 0.38);
-        vAlpha = clamp(1.0 - dis * 0.78, 0.14, 0.95);
+        float dist = max(0.75, -mvPos.z);
+        gl_PointSize = clamp((4.65 * uPixelRatio * (1.0 + dis * 0.36)) / dist, 2.1, 11.8);
+        vColor = mix(baseCol, vec3(0.86, 0.52, 0.38), dis * 0.45);
+        vAlpha = clamp(1.0 - dis * 0.42, 0.48, 0.98);
       }
     `;
 
@@ -273,6 +273,7 @@ export class PointCloudStage {
       'wheel',
       (e) => {
         e.preventDefault();
+        e.stopPropagation();
         this.distance = Math.max(1.35, Math.min(4.2, this.distance + e.deltaY * 0.0018));
       },
       { passive: false }
@@ -328,7 +329,7 @@ export class PointCloudStage {
         this.dstCol[i * 3 + 2] = cloud.colors[srcIdx + 2];
       }
 
-      this.activeCount = Math.min(MAX_POINTS, Math.max(cloud.count, 14000));
+      this.activeCount = Math.min(MAX_POINTS, cloud.count);
       this.morphProgress = immediate ? 1.0 : 0.0;
 
       if (this.gl) {
@@ -413,7 +414,7 @@ export class PointCloudStage {
     if (this.gl) {
       const gl = this.gl;
       gl.viewport(0, 0, this.canvas.width, this.canvas.height);
-      gl.clearColor(0.025, 0.03, 0.045, 1.0);
+      gl.clearColor(0.09, 0.082, 0.074, 1.0);
       gl.clear(gl.COLOR_BUFFER_BIT);
 
       gl.useProgram(this.program);

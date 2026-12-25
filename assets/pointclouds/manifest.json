@@ -1,44 +1,65 @@
 {
   "qinglong": {
-    "source": "法天象地/TD/long.ply",
+    "source": "long.ply",
     "originalVertices": 42600,
-    "sampledVertices": 14000,
-    "bytes": 140000,
-    "bboxSpan": 3.56
+    "sampledVertices": 42509,
+    "bytes": 425090,
+    "bboxSpan": 3.326
   },
   "zhuque": {
-    "source": "法天象地/TD/Bird.ply",
+    "source": "Bird.ply",
     "originalVertices": 15519,
-    "sampledVertices": 14000,
-    "bytes": 140000,
-    "bboxSpan": 275.928
+    "sampledVertices": 15519,
+    "bytes": 155190,
+    "bboxSpan": 272.506
   },
   "bahu_lion": {
-    "source": "法天象地/TD/Lion .ply",
+    "source": "Lion .ply",
     "originalVertices": 16213,
-    "sampledVertices": 14000,
-    "bytes": 140000,
-    "bboxSpan": 18.926
+    "sampledVertices": 16211,
+    "bytes": 162110,
+    "bboxSpan": 18.578
   },
   "qilin": {
-    "source": "法天象地/TD/Qilin.ply",
+    "source": "Qilin.ply",
     "originalVertices": 223930,
-    "sampledVertices": 16000,
-    "bytes": 160000,
-    "bboxSpan": 7.687
+    "sampledVertices": 72000,
+    "bytes": 720000,
+    "bboxSpan": 7.359
   },
   "palace": {
-    "source": "法天象地/TD/palace.ply",
+    "source": "palace.ply",
     "originalVertices": 14653,
-    "sampledVertices": 14000,
-    "bytes": 140000,
-    "bboxSpan": 785.859
+    "sampledVertices": 14653,
+    "bytes": 146530,
+    "bboxSpan": 782.501
   },
   "nantianmen": {
-    "source": "法天象地/TD/nantianmen.ply",
+    "source": "nantianmen.ply",
     "originalVertices": 317148,
-    "sampledVertices": 18000,
-    "bytes": 180000,
-    "bboxSpan": 17.248
+    "sampledVertices": 108000,
+    "bytes": 1080000,
+    "bboxSpan": 17.226
+  },
+  "tengwangge": {
+    "source": "ten.ply",
+    "originalVertices": 1999732,
+    "sampledVertices": 120000,
+    "bytes": 1200000,
+    "bboxSpan": 123.998
+  },
+  "taihedian": {
+    "source": "Taihe20.ply",
+    "originalVertices": 1999527,
+    "sampledVertices": 110000,
+    "bytes": 1100000,
+    "bboxSpan": 1.198
+  },
+  "zhaozhou": {
+    "source": "zhao.ply",
+    "originalVertices": 1999994,
+    "sampledVertices": 110000,
+    "bytes": 1100000,
+    "bboxSpan": 269.988
   }
 }

@@ -15,7 +15,6 @@ MODULES = [
     "src/data/projects.js",
     "src/data/experiments.js",
     "src/interactive/PerformanceManager.js",
-    "src/interactive/CanvasSequencePlayer.js",
     "src/interactive/HeroArchScene.js",
     "src/interactive/PointCloudStage.js",
     "src/interactive/ProjectDetailView.js",
@@ -63,11 +62,16 @@ with open(manifest_path, "r", encoding="utf-8") as f:
 with open(w2v_path, "r", encoding="utf-8") as f:
     out_lines.append("  window.__PDA_W2V_SAMPLE__ = " + f.read().strip() + ";")
 
+MAX_OFFLINE_PTS_BYTES = 38000 * 10
 ply_b64 = {}
-for key in ["qinglong", "zhuque", "bahu_lion", "qilin", "palace", "nantianmen"]:
+for key in [
+    "tengwangge", "taihedian", "zhaozhou",
+    "qinglong", "zhuque", "bahu_lion", "qilin", "palace", "nantianmen"
+]:
     bp = os.path.join(ROOT, "assets/pointclouds", f"{key}.bin")
     with open(bp, "rb") as bf:
-        ply_b64[key] = base64.b64encode(bf.read()).decode("ascii")
+        raw_bytes = bf.read(MAX_OFFLINE_PTS_BYTES)
+        ply_b64[key] = base64.b64encode(raw_bytes).decode("ascii")
 out_lines.append("  window.__PDA_PLY_B64__ = " + json.dumps(ply_b64) + ";")
 
 # 3. Concatenate ES modules in dependency order

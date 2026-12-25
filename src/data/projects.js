@@ -97,12 +97,17 @@ export const PROJECTS = [
       {
         id: 'pointcloud',
         tag: 'Point Cloud',
-        title: '十万级 PLY 三维点云消散与聚合管线',
+        title: '百万级源生 PLY 古建三维点云消散与聚合管线',
         image: 'assets/images/yunqi/process_aggregate.jpg',
         videoSeek: 86,
-        summary: '在 TouchDesigner 2024 中读入稠密 PLY 建筑点云坐标与顶点色彩纹理，编写自定义空间高度与噪声耦合的 Threshold 函数，使十万级点云在“星云离散态”与“精密建筑结构态”之间丝滑过渡，避免生硬切镜。',
-        specs: ['输入格式：CloudCompare 预处理二进制 RGB PLY', '渲染规模：100,000+ 实时受光粒子顶点', '控制算子：Height-Ramp × Perlin Threshold 混合遮罩'],
-        livePointCloudModel: 'nantianmen'
+        summary: '在 TouchDesigner 2024 中读入滕王阁（200万点）、紫禁城太和殿（200万点）与赵州安济桥（200万点）稠密 CloudCompare 二进制 PLY 点云与法线属性，编写空间高度与噪声耦合的 Threshold 函数，使古建点云在“星云离散态”与“精密建筑结构态”之间丝滑过渡。',
+        specs: ['源生资产：ten.ply / Taihe20.ply / zhao.ply（共 600 万源生顶点）', 'WebGL 实时采样：72,000 ~ 120,000 法线受光顶点单次合批渲染', '控制算子：Height-Ramp × Perlin Threshold 混合遮罩'],
+        livePointCloudModel: 'tengwangge',
+        archModels: [
+          { key: 'tengwangge', label: '滕王阁 (ten.ply)' },
+          { key: 'taihedian', label: '紫禁城太和殿 (Taihe20.ply)' },
+          { key: 'zhaozhou', label: '赵州安济桥 (zhao.ply)' }
+        ]
       },
       {
         id: 'particle',
@@ -244,15 +249,15 @@ export const PROJECTS = [
       },
       {
         id: 'qilin',
-        direction: '天宫仰视',
-        name: '麒麟献瑞 · 南天门仰视全息',
+        direction: '瑞兽显化',
+        name: '麒麟献瑞 · 浩瀚星尘雕塑',
         plyKey: 'qilin',
         plyLabel: 'Qilin.ply · 高密源生点云 (223,930 顶点)',
         videoSeek: 25,
         timestampLabel: '00:25',
-        accent: '#d8b4fe',
-        image: 'assets/images/fatian/beast_qilin_palace.jpg',
-        desc: '切换至南天门仰视全息机位：22.3 万顶点的高密度麒麟神兽与悬浮天宫古殿隔空相望，底部阵列花灯粒子铺展成纵深浩瀚的神话星河。'
+        accent: '#c6613f',
+        image: 'assets/images/fatian/beast_qilin.jpg',
+        desc: '以 22.3 万高密度三维采样顶点构建祥瑞麒麟神兽，悬浮于长安城垣与夜空烟火之上，呈现东方石刻体块与流动粒子交融的空间张力。'
       }
     ],
     techHighlights: [
@@ -261,8 +266,8 @@ export const PROJECTS = [
         detail: '将麒麟（22.3 万点）、南天门（31.7 万点）、青龙（4.2 万点）、瑞狮与朱雀等三维模型统一烘焙顶点色彩并导出二进制 PLY 点云，在 TouchDesigner 中实现高帧率实时合批渲染。'
       },
       {
-        title: '实时手势驱动神兽显化切换',
-        detail: '通过 MediaPipe 摄像头手部识别联动 TouchDesigner 多路 Select / Logic 算子网络，现场演职人员可通过手势指令即时召唤对应方位的祥瑞神兽。'
+        title: '多路算子状态切换网络',
+        detail: '构建 TouchDesigner 多路 Select / Logic 算子状态网络，支持演出现场平滑切换四方祥瑞神兽与天宫全息机位。'
       },
       {
         title: '商业现场热插拔容灾通信保障',
@@ -278,15 +283,15 @@ export const PROJECTS = [
       },
       {
         step: '02',
-        title: 'TouchDesigner 手势控制网络与多图层合成',
-        detail: '在 TD 节点网络中将手势追踪信号映射至四路神兽粒子开关，并与古都长安夜空焰火底图进行实时发光混合（Add Operator）。',
-        image: 'assets/images/fatian/resume_td_editor.jpg'
+        title: '长安夜空多图层发光合成与景深校准',
+        detail: '在渲染管线中将高密神兽粒子层与古都长安瓦檐及盛世焰火底图进行实时发光混合与色彩平衡校准。',
+        image: 'assets/images/fatian/beast_qinglong.jpg'
       },
       {
         step: '03',
-        title: '4K 全息大屏联调与热插拔链路压测',
-        detail: '在演出现场完成 4K 无边框窗口映射（V-Sync 帧同步）与主备热插拔信号链路切换演练，确保商业落地万无一失。',
-        image: 'assets/images/fatian/td_gesture_live.jpg'
+        title: '4K 全息大屏联调与热插拔容灾压测',
+        detail: '在演出现场完成 4K 无边框帧同步映射与主备热插拔信号链路切换压测，确保商业展演零失误落地。',
+        image: 'assets/images/fatian/panorama_four.jpg'
       }
     ],
     contribution: [
@@ -455,43 +460,46 @@ export const PROJECTS = [
     productModules: [
       {
         id: 'zhihu-distill',
-        badge: 'MODULE 01 · 知乎长文蒸馏',
-        title: '逻辑纯度量化评估与多维审查报告（实测 78 分）',
+        badge: '01 · 知乎长文蒸馏',
+        title: '逻辑纯度量化评估与多维审查报告（78 分）',
         videoSeek: 79,
         timestampLabel: '01:19',
+        gif: 'assets/images/lumina/gif_zhihu_distill.gif',
         image: 'assets/images/lumina/ui_zhihu_score.jpg',
         secondaryImage: 'assets/images/lumina/ui_zhihu_summary.jpg',
         highlights: [
           '自动嗅探知乎专栏/回答标题、富文本正文与前排高赞评论节点，分配唯一 data-lumina-node-id。',
-          '右上角悬浮深色玻璃态《真知蒸馏报告》，量化展示逻辑纯度指数（如 78 分：中性偏反思，论据较充分）、信息密度与论证强度。',
-          '自动归纳“认知杂质”标签与“蒸馏全景总结”，帮助读者在数秒内把握数千字讨论的共识与分歧边界。'
+          '右上角悬浮《真知蒸馏报告》，量化展示逻辑纯度指数（78 分：论据较充分）、信息密度与论证强度。',
+          '自动归纳“认知杂质”标签与“蒸馏全景总结”，数秒内把握数千字讨论的共识与分歧边界。'
         ]
       },
       {
         id: 'xhs-audit',
-        badge: 'MODULE 02 · 小红书争议帖审查',
-        title: '高情绪密度场域的谬误预警与原位节点着色（实测 40 分）',
+        badge: '02 · 小红书争议帖审查',
+        title: '高情绪场域谬误预警与原位评论染色（40 分）',
         videoSeek: 128,
         timestampLabel: '02:08',
+        gif: 'assets/images/lumina/gif_xhs_audit.gif',
         image: 'assets/images/lumina/ui_xhs_score.jpg',
         secondaryImage: 'assets/images/lumina/ui_xhs_comments.jpg',
         highlights: [
-          '针对小红书域名自动切换品牌绯红视觉主题（#ff2442），深度抓取动态加载的笔记正文与二级回复流。',
-          '当文本存在强烈情绪宣泄或单方叙事缺失时触发低分红警（如 40 分），精准剥离双方核心诉求对立面（“真知原液提取”）。',
-          '对页面评论 DOM 节点直接注入青蓝（≥80 逻辑严密）、琥珀黄（50–79 存在瑕疵）、警示红（<50 逻辑漏洞）左边框，悬停即可查看单条诊断理由。'
+          '针对小红书域名自动适配主题并深度抓取动态加载的笔记正文与二级回复流。',
+          '当文本存在强烈情绪宣泄或单方叙事缺失时触发低分预警（40 分），剥离双方核心诉求对立面。',
+          '对评论 DOM 节点直接注入三色逻辑纯度左边框，悬停即可检视单条诊断理由。'
         ]
       },
       {
         id: 'deepseek-relay',
-        badge: 'MODULE 03 · 自动化追问接力',
+        badge: '03 · 自动化追问接力',
         title: '一键跃迁至 DeepSeek 的苏格拉底式追问流',
         videoSeek: 176,
         timestampLabel: '02:56',
+        gif: 'assets/images/lumina/gif_deepseek_relay.gif',
         image: 'assets/images/lumina/ui_deepseek_relay.jpg',
         highlights: [
-          '阅读不止于被动接收摘要：报告底部生成针对当前文章核心盲区的批判性追问议题。',
-          '点击“深度追问”后，扩展通过 chrome.storage.local 写入接力任务并自动唤起 chat.deepseek.com，由注入脚本自动填充追问 Prompt，形成“浏览—蒸馏—深度思辨”闭环。',
-          '同时在架构层面预留了向本地 Obsidian 知识库沉淀结构化笔记的扩展接口。'
+          '报告底部自动生成针对当前文章核心盲区的批判性追问议题。',
+          '点击“深度追问”即刻唤起 chat.deepseek.com 并自动填充上下文 Prompt，形成“浏览—蒸馏—思辨”闭环。',
+          '预留向本地 Obsidian 知识库沉淀结构化笔记的扩展接口。'
         ]
       },
       {
